@@ -53,7 +53,7 @@ function GrupoFotos({
     <section className="fotos__grupo">
       <header className="fotos__cab">
         <strong>
-          {ROTULO_MOMENTO[momento]} <span className={`selo ${fotos.length ? 'selo--ok' : obrigatoria ? 'selo--falta' : ''}`}>{fotos.length}</span>
+          {ROTULO_MOMENTO[momento]} <span className={`os-selo ${fotos.length ? 'os-selo--ok' : obrigatoria ? 'os-selo--falta' : ''}`}>{fotos.length}</span>
         </strong>
         {!travada && (
           <button type="button" className="btn btn--sec btn--peq" onClick={() => input.current?.click()} disabled={!!enviando}>

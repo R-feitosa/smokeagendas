@@ -1,3 +1,4 @@
+import { SubAbasServicos } from '../components/SubAbasServicos'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listarVistorias, semTabelasDeApartamentos, type VistoriaComUnidade } from '../lib/api'
@@ -44,6 +45,7 @@ export function Vistorias() {
 
   return (
     <section>
+      <SubAbasServicos atual="vistorias" />
       <h2>Vistorias</h2>
       <p className="sub">Checklist de saída: abre sozinho quando um apartamento, sala ou casa de temporada fica vago.</p>
       {erro && <p className="erro">{erro}</p>}

@@ -3,15 +3,16 @@ import { useEffect, useRef } from 'react'
 import { liberarSom, tocarAlerta } from '../lib/som'
 import { Fumaca, type FumacaHandle } from './Fumaca'
 import { CHAMINE, Marca } from './Marca'
-import { IconeMic } from './Recorder'
+import { ultimaSubAba } from './SubAbasServicos'
 
 // ícones de traço, na cor do texto da aba (combinam com a marca, ao contrário dos emojis)
 const tracos = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
-const IconeHoje = () => (
+const IconeVisaoGeral = () => (
   <svg {...tracos}>
-    <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-    <path d="M3.5 9.5h17M8 3v4M16 3v4" />
-    <circle cx="12" cy="15" r="1.6" fill="currentColor" stroke="none" />
+    <rect x="3.5" y="3.5" width="7.5" height="9" rx="2" />
+    <rect x="13" y="3.5" width="7.5" height="5.5" rx="2" />
+    <rect x="13" y="11" width="7.5" height="9.5" rx="2" />
+    <rect x="3.5" y="14.5" width="7.5" height="6" rx="2" />
   </svg>
 )
 const IconeCalendario = () => (
@@ -32,18 +33,14 @@ const IconeVistoria = () => (
     <path d="M9 4V3h6v1M8.5 10.5l1.5 1.5 3-3M8.5 16h7" />
   </svg>
 )
-const IconeAjustes = () => (
-  <svg {...tracos}>
-    <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
-    <circle cx="16" cy="7" r="2" />
-    <circle cx="10" cy="17" r="2" />
-  </svg>
-)
 
 export function Layout() {
   const icone = useRef<SVGSVGElement>(null)
   const fumaca = useRef<FumacaHandle>(null)
   const { pathname, hash } = useLocation()
+  // Visão geral também abrange Gravar e Ajustes (saíram da barra); Vistoria/OS cobre as duas listas
+  const geral = pathname === '/' || pathname.startsWith('/gravar') || pathname.startsWith('/ajustes')
+  const servicos = pathname.startsWith('/vistorias') || pathname.startsWith('/os')
 
   // cada tela abre no topo (sem isso herdava a rolagem da anterior); #âncora fica com a própria tela
   useEffect(() => {
@@ -72,11 +69,11 @@ export function Layout() {
         <Outlet />
       </main>
       <nav className="tabbar">
-        <NavLink to="/" end>
+        <NavLink to="/" end className={() => (geral ? 'active' : '')}>
           <span>
-            <IconeHoje />
+            <IconeVisaoGeral />
           </span>
-          Hoje
+          Visão geral
         </NavLink>
         <NavLink to="/calendario">
           <span>
@@ -84,32 +81,17 @@ export function Layout() {
           </span>
           Calendário
         </NavLink>
-        <NavLink to="/gravar" className="tabbar__gravar">
-          <span>
-            <IconeMic tamanho={22} />
-          </span>
-          Gravar
-        </NavLink>
         <NavLink to="/apartamentos">
           <span>
             <IconeApartamentos />
           </span>
           Apartamentos
         </NavLink>
-        <NavLink to="/vistorias">
+        <NavLink to={ultimaSubAba()} className={() => (servicos ? 'active' : '')}>
           <span>
             <IconeVistoria />
           </span>
-          Vistorias
-        </NavLink>
-        <NavLink to="/os">
-          <span>🛠</span>OS
-        </NavLink>
-        <NavLink to="/ajustes">
-          <span>
-            <IconeAjustes />
-          </span>
-          Ajustes
+          Vistoria/OS
         </NavLink>
       </nav>
     </div>

@@ -10,6 +10,10 @@ import { Login } from './pages/Login'
 import { Calendario } from './pages/Calendario'
 import { Vistoria } from './pages/Vistoria'
 import { Vistorias } from './pages/Vistorias'
+import { OsDetalhe } from './pages/os/OsDetalhe'
+import { OsEquipe } from './pages/os/OsEquipe'
+import { OsLista } from './pages/os/OsLista'
+import { OsNova } from './pages/os/OsNova'
 import { configurado, servidor } from './lib/supabase'
 
 export default function App() {
@@ -48,6 +52,10 @@ export default function App() {
         <Route path="apartamentos" element={<Apartamentos />} />
         <Route path="vistorias" element={<Vistorias />} />
         <Route path="vistorias/:id" element={<Vistoria />} />
+        <Route path="os" element={<OsLista />} />
+        <Route path="os/nova" element={<OsNova />} />
+        <Route path="os/equipe" element={<OsEquipe />} />
+        <Route path="os/:id" element={<OsDetalhe />} />
         <Route path="ajustes" element={<Ajustes />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

@@ -591,9 +591,9 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .foto__legenda { color: var(--texto); }
 .foto__acoes { display: flex; gap: 4px; }
 .foto__acoes button { flex: 1; border: 1px solid var(--borda); background: #fff; border-radius: 8px; padding: 4px; }
-.selo { display: inline-block; min-width: 22px; text-align: center; font-size: .72rem; padding: 1px 6px; border-radius: 999px; background: #f3f4f6; color: var(--suave); }
-.selo--ok { background: #ecfdf5; color: var(--ok); }
-.selo--falta { background: #fef2f2; color: var(--erro); }
+.os-selo { display: inline-block; min-width: 22px; text-align: center; font-size: .72rem; padding: 1px 6px; border-radius: 999px; background: #f3f4f6; color: var(--suave); }
+.os-selo--ok { background: #ecfdf5; color: var(--ok); }
+.os-selo--falta { background: #fef2f2; color: var(--erro); }
 
 .form__grupo { border: 1px solid var(--borda); border-radius: 14px; padding: 12px; margin: 0; display: flex; flex-direction: column; gap: 12px; background: #fff; min-width: 0; }
 .form__grupo legend { font-weight: 600; padding: 0 6px; }
@@ -608,13 +608,13 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 
 /* ---------- OS: equipe, checklist, assinatura ---------- */
 .titulo-acao__botoes { display: flex; gap: 6px; }
-.painel { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: .82rem; }
-.painel summary { font-weight: 600; cursor: pointer; }
-.painel table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
-.painel th, .painel td { text-align: right; padding: 4px 3px; border-bottom: 1px solid var(--borda); }
-.painel th:first-child, .painel td:first-child { text-align: left; }
-.painel th { color: var(--suave); font-weight: 500; font-size: .72rem; }
-.painel tbody tr { cursor: pointer; }
+.os-painel { background: #fff; border: 1px solid var(--borda); border-radius: 12px; padding: 10px 12px; margin-bottom: 10px; font-size: .82rem; }
+.os-painel summary { font-weight: 600; cursor: pointer; }
+.os-painel table { width: 100%; border-collapse: collapse; margin-top: 8px; font-variant-numeric: tabular-nums; }
+.os-painel th, .os-painel td { text-align: right; padding: 4px 3px; border-bottom: 1px solid var(--borda); }
+.os-painel th:first-child, .os-painel td:first-child { text-align: left; }
+.os-painel th { color: var(--suave); font-weight: 500; font-size: .72rem; }
+.os-painel tbody tr { cursor: pointer; }
 
 .checklist-os ol { list-style: none; margin: 0 0 10px; padding: 0; display: flex; flex-direction: column; gap: 8px; }
 .ck { position: relative; background: #fff; border: 1px solid var(--borda); border-left-width: 4px; border-radius: 12px; padding: 10px 36px 10px 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -640,3 +640,27 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .lista-membros li { display: flex; align-items: center; justify-content: space-between; gap: 8px; font-size: .92rem; }
 .lista-membros small { color: var(--suave); }
 .equipe { margin-bottom: 12px; }
+
+/* ---------- Aba Vistoria/OS: seletor no topo ---------- */
+.subabas { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; padding: 4px; margin-bottom: 16px; background: var(--cor-clara); border-radius: 14px; }
+.subabas a { padding: 10px 8px; border-radius: 11px; text-align: center; font-weight: 600; font-size: .92rem; color: var(--suave); text-decoration: none; }
+.subabas a.active { background: #fff; color: var(--cor); box-shadow: 0 1px 3px rgba(18, 27, 69, .15); }
+
+/* ---------- Visão geral: blocos por área ---------- */
+.painel__ola { position: relative; padding-right: 48px; }
+.painel__ajustes { position: absolute; top: 2px; right: 0; display: grid; place-items: center; width: 42px; height: 42px; border-radius: 12px; border: 1px solid var(--borda); background: #fff; color: var(--cor); }
+.painel__acoes { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; margin-top: 14px; }
+.painel__acao { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 10px 2px; border: 1px solid var(--borda); border-radius: 14px; background: #fff; color: var(--texto); font-size: clamp(.64rem, 2.9vw, .74rem); font-weight: 600; text-align: center; text-decoration: none; min-width: 0; }
+.painel__acao:active { transform: scale(.97); }
+.painel__acao:focus-visible, .painel__ajustes:focus-visible { outline: 2px solid var(--cor); outline-offset: 2px; }
+.painel__secao { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.painel__secao a { font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--cor); text-decoration: none; }
+.painel__icone--verde { background: #ecfdf5; color: var(--ok); }
+.painel__icone--alerta { background: #fef2f2; color: var(--erro); }
+@media (min-width: 960px) {
+  .painel__acoes { max-width: 640px; }
+  .painel__blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
+  .painel__blocos .painel__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .painel__bloco:last-child { grid-column: 1 / -1; }
+  .painel__bloco:last-child .painel__grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}

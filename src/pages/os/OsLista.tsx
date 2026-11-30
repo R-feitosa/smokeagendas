@@ -1,3 +1,4 @@
+import { SubAbasServicos } from '../../components/SubAbasServicos'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { useOsContexto } from '../../hooks/useOsContexto'
@@ -75,6 +76,7 @@ export function OsLista() {
 
   return (
     <section>
+      <SubAbasServicos atual="os" />
       <div className="titulo-acao">
         <h2>Ordens de Serviço</h2>
         <div className="titulo-acao__botoes">
@@ -102,7 +104,7 @@ export function OsLista() {
       </div>
 
       {painel.length > 0 && tecnico === '' && (
-        <details className="painel">
+        <details className="os-painel">
           <summary>Painel por técnico</summary>
           <table>
             <thead>

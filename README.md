@@ -74,7 +74,7 @@ compartilháveis têm prefixo próprio:
 | Job do pg_cron | `agenda-enviar-lembretes` |
 | Vault | `agenda_cron_secret` (gerado no banco), `agenda_project_url` |
 | Secrets das funções | `AGENDA_GROQ_API_KEY` (ou `AGENDA_OPENAI_API_KEY`), `AGENDA_VAPID_PUBLIC_KEY`, `AGENDA_VAPID_PRIVATE_KEY`, `AGENDA_VAPID_SUBJECT`, `AGENDA_ALLOWED_ORIGINS` |
-| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo` |
+| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo` (pendentes no rf-ops: `0010_vistorias`, `0011_vistoria_temporada`, `0012_os`, `0013_os_equipe`) |
 
 **Único ponto compartilhado: o login.** Os usuários ficam no Authentication do rf-ops,
 mas estar lá **não dá acesso** à agenda. Só usa o app quem for habilitado:
@@ -122,6 +122,19 @@ delete from agenda.perfis where id = (select id from auth.users where email = 'f
 6. **Usuários** — criar em *Authentication → Users* (e-mail e senha) e **habilitar** com
    `agenda.habilitar_usuario(...)`.
 7. **Rodar**: `npm run dev` · **Publicar**: `npm run build` e suba a pasta `dist/` (Netlify/Vercel).
+
+## Navegação
+
+Barra de baixo (no computador, menu lateral) com 4 abas:
+
+| Aba | O que tem |
+|---|---|
+| **Visão geral** (`/`) | Tudo organizado em blocos: **Gravar agora**, ações rápidas (Nova OS, Vistorias, Apartamentos, Calendário), **Agenda** (hoje / próximo), **Imóveis** (vagos / casas ocupadas), **Vistorias e OS** (vistorias em andamento, OS em aberto, atrasadas, concluídas no mês) e a agenda de hoje. **Ajustes** fica no botão do canto superior. |
+| **Calendário** (`/calendario`) | Dia, Semana e Mês. |
+| **Apartamentos** (`/apartamentos`) | Quadro vago/ocupado e casas de temporada. |
+| **Vistoria/OS** | Seletor no topo: **Vistorias** (`/vistorias`) \| **Ordens de Serviço** (`/os`). A aba volta para a última sub-aba usada no aparelho. |
+
+`/gravar` e `/ajustes` continuam existindo (abertos pela Visão geral, com link de volta).
 
 ## Ordens de Serviço (aba Vistoria/OS → OS)
 

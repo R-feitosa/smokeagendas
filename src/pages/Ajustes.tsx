@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import { useEffect, useState } from 'react'
 import { ativarPush, desativarPush, ehIOS, estaInstalado, statusPush, testarNotificacao } from '../lib/push'
 import { tocarAlerta } from '../lib/som'
@@ -49,6 +50,7 @@ export function Ajustes() {
 
   return (
     <section>
+      <Link to="/" className="voltar">← Visão geral</Link>
       <h2>Ajustes</h2>
 
       <h3>Notificações</h3>

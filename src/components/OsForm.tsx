@@ -97,7 +97,8 @@ export function OsForm({ inicial, equipes, modelos, meuId, bloqueado = false, sa
           <label>
             Tipo
             <select value={f.tipo} onChange={set('tipo')}>
-              {Object.entries(ROTULO_TIPO).map(([v, r]) => (
+              {/* vistoria tem módulo próprio (aba Vistoria/OS → Vistorias); só aparece em OS antigas */}
+              {Object.entries(ROTULO_TIPO).filter(([v]) => v !== 'vistoria' || f.tipo === 'vistoria').map(([v, r]) => (
                 <option key={v} value={v}>{r}</option>
               ))}
             </select>
