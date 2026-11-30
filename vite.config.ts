@@ -1,8 +1,27 @@
 import { defineConfig } from 'vite'
 import react from '@vitejs/plugin-react'
 import { VitePWA } from 'vite-plugin-pwa'
+import { execSync } from 'node:child_process'
+
+// versão exibida em Ajustes: commit (a Vercel informa em VERCEL_GIT_COMMIT_SHA) + data/hora do build
+function commitAtual(): string {
+  if (process.env.VERCEL_GIT_COMMIT_SHA) return process.env.VERCEL_GIT_COMMIT_SHA.slice(0, 7)
+  try {
+    return execSync('git rev-parse --short HEAD').toString().trim()
+  } catch {
+    return 'local'
+  }
+}
+const dataBuild = new Date().toLocaleString('pt-BR', {
+  timeZone: 'America/Fortaleza',
+  day: '2-digit',
+  month: '2-digit',
+  hour: '2-digit',
+  minute: '2-digit',
+})
 
 export default defineConfig({
+  define: { __VERSAO__: JSON.stringify(`${commitAtual()} · ${dataBuild}`) },
   plugins: [
     react(),
     VitePWA({
@@ -11,10 +30,10 @@ export default defineConfig({
       srcDir: 'src',
       filename: 'sw.ts',
       registerType: 'autoUpdate',
-      // jsPDF traz extras opcionais (html2canvas, DOMPurify, canvg) que não usamos: não pré-baixar.
-      // O chunk do PDF (osPdf) continua no cache para gerar o relatório offline.
-      injectManifest: { globIgnores: ['**/html2canvas*', '**/purify*', '**/index.es-*'] },
-      injectRegister: 'auto',
+      // inclui as fontes da marca no cache offline
+      injectManifest: { globPatterns: ['**/*.{js,css,html,png,svg,ico,webmanifest,woff2}'] },
+      // o registro é feito em src/main.tsx (registerSW), com busca de atualização
+      injectRegister: false,
       manifest: {
         name: 'Agenda por Voz',
         short_name: 'Agenda',
@@ -24,8 +43,8 @@ export default defineConfig({
         scope: '/',
         display: 'standalone',
         orientation: 'portrait',
-        background_color: '#ffffff',
-        theme_color: '#4f46e5',
+        background_color: '#121b45',
+        theme_color: '#22357a',
         icons: [
           { src: '/icons/icon-192.png', sizes: '192x192', type: 'image/png' },
           { src: '/icons/icon-512.png', sizes: '512x512', type: 'image/png' },

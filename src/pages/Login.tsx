@@ -1,10 +1,11 @@
 import { useState } from 'react'
-import { supabase } from '../lib/supabase'
+import { MarcaFumegante } from '../components/MarcaFumegante'
+import { mensagemErroLogin, supabase } from '../lib/supabase'
 
-export function Login() {
+export function Login({ erroInicial = null }: { erroInicial?: string | null }) {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
-  const [erro, setErro] = useState<string | null>(null)
+  const [erro, setErro] = useState<string | null>(erroInicial)
   const [carregando, setCarregando] = useState(false)
 
   async function entrar(e: React.FormEvent) {
@@ -13,14 +14,15 @@ export function Login() {
     setCarregando(true)
     const { error } = await supabase.auth.signInWithPassword({ email, password: senha })
     setCarregando(false)
-    if (error) setErro('E-mail ou senha inválidos')
+    if (error) setErro(mensagemErroLogin(error))
   }
 
   return (
     <div className="login">
-      <h1>Agenda por Voz</h1>
-      <p>Entre com a conta do escritório.</p>
-      <form className="form" onSubmit={entrar}>
+      <MarcaFumegante />
+      <form className="form login__cartao" onSubmit={entrar}>
+        <h1>Agenda por Voz</h1>
+        <p className="sub">Entre com a conta do escritório.</p>
         <label>
           E-mail
           <input type="email" value={email} onChange={(e) => setEmail(e.target.value)} autoComplete="email" required />

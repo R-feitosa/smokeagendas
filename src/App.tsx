@@ -1,32 +1,53 @@
 import { Navigate, Route, Routes } from 'react-router-dom'
 import { Layout } from './components/Layout'
+import { MarcaFumegante } from './components/MarcaFumegante'
 import { useSession } from './hooks/useSession'
 import { Ajustes } from './pages/Ajustes'
+import { Apartamentos } from './pages/Apartamentos'
+import { Gravar } from './pages/Gravar'
 import { Hoje } from './pages/Hoje'
 import { Login } from './pages/Login'
-import { Novo } from './pages/Novo'
-import { OsDetalhe } from './pages/os/OsDetalhe'
-import { OsEquipe } from './pages/os/OsEquipe'
-import { OsLista } from './pages/os/OsLista'
-import { OsNova } from './pages/os/OsNova'
-import { Semana } from './pages/Semana'
+import { Calendario } from './pages/Calendario'
+import { Vistoria } from './pages/Vistoria'
+import { Vistorias } from './pages/Vistorias'
+import { configurado, servidor } from './lib/supabase'
 
 export default function App() {
-  const { session, carregando } = useSession()
+  const { session, carregando, erroEntrada } = useSession()
 
-  if (carregando) return <p className="splash">Carregando…</p>
-  if (!session) return <Login />
+  if (!configurado)
+    return (
+      <div className="login">
+        <MarcaFumegante />
+        <p className="aviso">
+          Este endereço foi publicado sem a configuração correta do servidor (confira <code>VITE_SUPABASE_URL</code> e{' '}
+          <code>VITE_SUPABASE_ANON_KEY</code>). Cadastre as variáveis na Vercel e faça um novo deploy.
+        </p>
+        <p className="sub">
+          Endereço recebido: <code>{servidor.slice(0, 120)}</code>
+        </p>
+      </div>
+    )
+
+  if (carregando)
+    return (
+      <div className="splash">
+        <MarcaFumegante />
+      </div>
+    )
+  if (!session) return <Login erroInicial={erroEntrada} />
 
   return (
     <Routes>
       <Route element={<Layout />}>
         <Route index element={<Hoje />} />
-        <Route path="semana" element={<Semana />} />
-        <Route path="novo" element={<Novo />} />
-        <Route path="os" element={<OsLista />} />
-        <Route path="os/nova" element={<OsNova />} />
-        <Route path="os/equipe" element={<OsEquipe />} />
-        <Route path="os/:id" element={<OsDetalhe />} />
+        <Route path="calendario" element={<Calendario />} />
+        <Route path="semana" element={<Navigate to="/calendario" replace />} />
+        <Route path="gravar" element={<Gravar />} />
+        <Route path="novo" element={<Navigate to="/gravar" replace />} />
+        <Route path="apartamentos" element={<Apartamentos />} />
+        <Route path="vistorias" element={<Vistorias />} />
+        <Route path="vistorias/:id" element={<Vistoria />} />
         <Route path="ajustes" element={<Ajustes />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />

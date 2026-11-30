@@ -30,10 +30,18 @@ export async function statusPush(): Promise<'ativo' | 'inativo' | 'negado' | 'in
   return (await reg.pushManager.getSubscription()) ? 'ativo' : 'inativo'
 }
 
+// Chave PÚBLICA do servidor de push (par da AGENDA_VAPID_PRIVATE_KEY das funções). Pública por natureza.
+const VAPID_PADRAO = 'BEIyI_5-wnIhKuPM7qtIr4MLacvV90GacPe8kxJJNaN2y9N6Q-VzwLW7-EclqkCJqWjkx4VsOVcfstsYBEYal5Q'
+
+/** Chave da variável se for válida (base64url, sem espaços); senão a padrão do rf-ops. */
+function chaveVapid(): string {
+  const env = (import.meta.env.VITE_VAPID_PUBLIC_KEY ?? '').trim().replace(/^["']|["']$/g, '')
+  return /^[\w-]{80,}$/.test(env) ? env : VAPID_PADRAO
+}
+
 /** Precisa ser chamada a partir de um toque do usuário (exigência do iOS). */
 export async function ativarPush(): Promise<void> {
-  const chave = import.meta.env.VITE_VAPID_PUBLIC_KEY
-  if (!chave) throw new Error('VITE_VAPID_PUBLIC_KEY não configurada')
+  const chave = chaveVapid()
 
   const permissao = await Notification.requestPermission()
   if (permissao !== 'granted') throw new Error('Permissão de notificação negada')
@@ -65,4 +73,19 @@ export async function desativarPush(): Promise<void> {
   if (!sub) return
   await supabase.from('push_subscriptions').delete().eq('endpoint', sub.endpoint)
   await sub.unsubscribe()
+}
+
+/** Mostra agora uma notificação igual à do lembrete, para conferir som/vibração do aparelho. */
+export async function testarNotificacao(): Promise<void> {
+  const reg = await navigator.serviceWorker.ready
+  await reg.showNotification('Teste da Agenda por Voz', {
+    body: 'Se apareceu sem som, ajuste as notificações do app no celular (passo a passo em Ajustes).',
+    tag: `teste:${Date.now()}`,
+    icon: '/icons/icon-192.png',
+    badge: '/icons/icon-192.png',
+    silent: false,
+    // @ts-expect-error vibrate/renotify existem em runtime, faltam na tipagem do lib DOM
+    vibrate: [400, 150, 400, 150, 700],
+    renotify: true,
+  })
 }

@@ -1,5 +1,5 @@
--- Agenda por Voz — 0005: OS por equipe, checklist por tipo de equipamento e assinatura do cliente
--- Requer a 0004. Pode ser aplicada logo depois dela (nome no rf-ops: agenda_0005_os_equipe).
+-- Agenda por Voz — 0013: OS por equipe, checklist por tipo de equipamento e assinatura do cliente
+-- Requer a 0012 (nome no rf-ops: agenda_0013_os_equipe).
 --
 -- EQUIPES
 --   agenda.os_equipes / agenda.os_membros (papel: gestor | tecnico)
@@ -206,7 +206,7 @@ language sql stable security definer set search_path = agenda, pg_catalog as $$
 $$;
 
 -- ---------------------------------------------------------------
--- Triggers da OS (substituem as da 0004)
+-- Triggers da OS (substituem as da 0012)
 -- ---------------------------------------------------------------
 
 -- Valida equipe/técnico (insert e update). auth.uid() nulo = admin/service_role: sem restrição.
@@ -256,7 +256,7 @@ create trigger os_ordens_validar_equipe
   before insert or update on agenda.os_ordens
   for each row execute function agenda.os_validar_equipe();
 
--- Regras de status, fotos, checklist e assinatura (substitui a da 0004)
+-- Regras de status, fotos, checklist e assinatura (substitui a da 0012)
 create or replace function agenda.os_validar() returns trigger
 language plpgsql security definer set search_path = agenda, pg_catalog as $$
 declare
@@ -430,7 +430,7 @@ begin
 end $$;
 
 -- ---------------------------------------------------------------
--- Permissões e RLS (substituem as policies da 0004)
+-- Permissões e RLS (substituem as policies da 0012)
 -- ---------------------------------------------------------------
 grant select on agenda.os_equipes, agenda.os_membros, agenda.os_checklist_modelos to authenticated;
 grant all on agenda.os_equipes, agenda.os_membros, agenda.os_checklist_modelos to service_role;
