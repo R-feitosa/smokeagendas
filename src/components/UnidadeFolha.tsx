@@ -1,7 +1,9 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { nomeUnidade, rotuloStatus } from '../lib/apartamentos'
+import { listarOSDaUnidade } from '../lib/os'
 import { dataCurta, hora, tempoDesde } from '../lib/datas'
-import type { Predio, StatusUnidade, Unidade } from '../lib/types'
+import type { OrdemServico, Predio, StatusUnidade, Unidade } from '../lib/types'
 
 type Props = {
   predio: Predio
@@ -45,6 +47,13 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
   const [saindo, setSaindo] = useState(false)
   const [salvando, setSalvando] = useState<StatusUnidade | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [ordens, setOrdens] = useState<OrdemServico[] | null>(null)
+
+  useEffect(() => {
+    listarOSDaUnidade(unidade.id)
+      .then(setOrdens)
+      .catch(() => setOrdens(null))
+  }, [unidade.id])
 
   // <dialog> modal: prende o foco, fecha no Esc e devolve o foco à unidade ao fechar
   useLayoutEffect(() => {
@@ -155,10 +164,47 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
           </button>
         )}
 
+        <div className="folha__os">
+          <div className="folha__os-topo">
+            <strong>Ordens de serviço</strong>
+            {ordens && <small>{resumoOS(ordens)}</small>}
+          </div>
+          {ordens && ordens.length > 0 && (
+            <ul>
+              {ordens.slice(0, 4).map((o) => (
+                <li key={o.id}>
+                  <Link to={`/os/${o.id}`}>
+                    <span className={`status status--${o.status === 'concluida' ? 'concluida' : 'aberta'}`}>
+                      {o.status === 'concluida' ? 'Resolvida' : 'Aberta'}
+                    </span>
+                    <span className="folha__os-texto">{o.problema}</span>
+                    <small>{new Date(o.concluida_em ?? o.aberta_em).toLocaleDateString('pt-BR')}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {ordens && ordens.length > 4 && (
+            <Link to="/os?ver=arquivo" className="folha__os-mais">ver todas ({ordens.length}) no Arquivo de OS</Link>
+          )}
+          <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
+            🔧 Abrir OS para {predio.tipo_unidade === 'imovel' ? 'esta casa' : `o ${nomeUnidade(predio, unidade)}`}
+          </Link>
+        </div>
+
         <button type="button" className="folha__fechar" aria-label="Fechar" disabled={salvando !== null} onClick={fechar}>
           ✕
         </button>
       </div>
     </dialog>
   )
+}
+
+function resumoOS(lista: OrdemServico[]): string {
+  const abertas = lista.filter((o) => o.status !== 'concluida').length
+  const resolvidas = lista.length - abertas
+  if (!lista.length) return 'nenhuma ainda'
+  return [abertas && `${abertas} ${abertas === 1 ? 'aberta' : 'abertas'}`, resolvidas && `${resolvidas} ${resolvidas === 1 ? 'resolvida' : 'resolvidas'}`]
+    .filter(Boolean)
+    .join(' · ')
 }

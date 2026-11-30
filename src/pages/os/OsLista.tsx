@@ -18,6 +18,7 @@ export function OsLista() {
   const [lista, setLista] = useState<OrdemServico[] | null>(null)
   const [erro, setErro] = useState<string | null>(null)
   const [busca, setBusca] = useState('')
+  const [imovel, setImovel] = useState('') // filtro do Arquivo por apartamento (rótulo)
 
   useEffect(() => {
     listarOS()
@@ -33,9 +34,16 @@ export function OsLista() {
     const q = busca.trim().toLowerCase()
     return (lista ?? [])
       .filter((o) => o.status === 'concluida')
-      .filter((o) => !q || [o.numero, o.problema, o.tecnico, o.observacoes].some((c) => c?.toLowerCase().includes(q)))
+      .filter((o) => !imovel || (imovel === '-' ? !o.unidade_rotulo : o.unidade_rotulo === imovel))
+      .filter((o) => !q || [o.numero, o.problema, o.tecnico, o.observacoes, o.unidade_rotulo].some((c) => c?.toLowerCase().includes(q)))
       .sort((a, b) => (b.concluida_em ?? '').localeCompare(a.concluida_em ?? ''))
-  }, [lista, busca])
+  }, [lista, busca, imovel])
+
+  // apartamentos que aparecem no Arquivo (para o filtro)
+  const imoveisDoArquivo = useMemo(
+    () => [...new Set((lista ?? []).filter((o) => o.status === 'concluida' && o.unidade_rotulo).map((o) => o.unidade_rotulo!))].sort((a, b) => a.localeCompare(b, 'pt-BR', { numeric: true })),
+    [lista],
+  )
 
   // arquivo agrupado por mês de fechamento
   const porMes = useMemo(() => {
@@ -60,7 +68,9 @@ export function OsLista() {
             )}
           </div>
           <p>{o.problema}</p>
-          {o.tecnico && <small>👤 {o.tecnico}</small>}
+          <small>
+            {[o.unidade_rotulo && `🏢 ${o.unidade_rotulo}`, o.tecnico && `👤 ${o.tecnico}`].filter(Boolean).join('  ·  ')}
+          </small>
         </div>
       </Link>
     </li>
@@ -99,11 +109,20 @@ export function OsLista() {
           <input
             className="busca"
             type="search"
-            placeholder="Buscar nº, problema, funcionário…"
+            placeholder="Buscar nº, problema, funcionário, apartamento…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
-          {arquivo.length === 0 && <p className="vazio">{busca ? 'Nada encontrado.' : 'Nenhuma OS resolvida ainda.'}</p>}
+          {imoveisDoArquivo.length > 0 && (
+            <select className="busca" value={imovel} onChange={(e) => setImovel(e.target.value)} aria-label="Filtrar por apartamento">
+              <option value="">Todos os apartamentos</option>
+              {imoveisDoArquivo.map((r) => (
+                <option key={r} value={r}>{r}</option>
+              ))}
+              <option value="-">Sem apartamento</option>
+            </select>
+          )}
+          {arquivo.length === 0 && <p className="vazio">{busca || imovel ? 'Nada encontrado.' : 'Nenhuma OS resolvida ainda.'}</p>}
           {porMes.map(([mes, os]) => (
             <div key={mes}>
               <h3 className="painel__secao">{mes} · {os.length}</h3>

@@ -3,6 +3,7 @@ import { Fumaca, type FumacaHandle } from '../components/Fumaca'
 import { UnidadeFolha } from '../components/UnidadeFolha'
 import { iniciarVistoria, listarPredios, mudarStatusUnidade, semTabelasDeApartamentos, vistoriaAbertaDaUnidade } from '../lib/api'
 import { useNavigate } from 'react-router-dom'
+import { osAbertasPorUnidade } from '../lib/os'
 import {
   contagemVagos,
   fileiras,
@@ -47,6 +48,7 @@ export function Apartamentos() {
   const [erro, setErro] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<FiltroStatus>('todos')
   const [aberta, setAberta] = useState<string | null>(null) // id da unidade com a folha aberta
+  const [osAbertas, setOsAbertas] = useState<Map<string, number>>(new Map()) // OS abertas por unidade (marca 🔧)
   const [mudou, setMudou] = useState<string | null>(null) // última unidade alterada (anima a placa)
   const [fumaca, setFumaca] = useState<string | null>(null) // unidade que acabou de vagar: "puf"
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -65,6 +67,8 @@ export function Apartamentos() {
 
   const carregar = useCallback(async () => {
     const pedido = ++versao.current
+    // marca de OS é extra: se falhar, o quadro continua
+    osAbertasPorUnidade().then(setOsAbertas).catch(() => {})
     try {
       const lista = await listarPredios()
       if (pedido !== versao.current) return
@@ -281,6 +285,7 @@ export function Apartamentos() {
                             indice={n++}
                             mudou={mudou === u.id}
                             fumaca={fumaca === u.id}
+                            os={osAbertas.get(u.id) ?? 0}
                             onAbrir={setAberta}
                           />
                         ))}
@@ -340,7 +345,9 @@ export function Apartamentos() {
           predio={selecionada.predio}
           unidade={selecionada.unidade}
           onMudar={(status) => mudar(selecionada.predio, selecionada.unidade, status)}
-          onFechar={() => setAberta(null)}
+          onFechar={() => {
+            setAberta(null)
+          }}
           onVistoria={selecionada.unidade.status === 'vago' ? () => abrirVistoria(selecionada.unidade) : undefined}
         />
       )}
@@ -376,11 +383,13 @@ type PlacaProps = {
   indice: number
   mudou: boolean
   fumaca: boolean
+  /** OS abertas nesta unidade (0 = nenhuma) */
+  os: number
   onAbrir: (id: string) => void
 }
 
 /** Uma unidade no quadro: o número da porta; vaga = em destaque, com a etiqueta "Vago". */
-function Placa({ predio, unidade, indice, mudou, fumaca, onAbrir }: PlacaProps) {
+function Placa({ predio, unidade, indice, mudou, fumaca, os, onAbrir }: PlacaProps) {
   const botao = useRef<HTMLButtonElement>(null)
   return (
     <button
@@ -389,7 +398,7 @@ function Placa({ predio, unidade, indice, mudou, fumaca, onAbrir }: PlacaProps) 
       className={`aptos__placa aptos__placa--${unidade.status} ${fumaca ? 'aptos__placa--fumaca' : ''}`}
       style={posicao(indice)}
       aria-haspopup="dialog"
-      aria-label={`${nomeUnidadePorExtenso(predio, unidade)}, ${predio.nome}: ${rotuloStatus(unidade.status).toLowerCase()}. Toque para alterar.`}
+      aria-label={`${nomeUnidadePorExtenso(predio, unidade)}, ${predio.nome}: ${rotuloStatus(unidade.status).toLowerCase()}${os ? `, ${os} ${os === 1 ? 'OS aberta' : 'OS abertas'}` : ''}. Toque para abrir.`}
       onClick={() => onAbrir(unidade.id)}
     >
       {/* a face é recriada quando o status muda: é ela que anima a troca (o botão, e o foco, ficam) */}
@@ -397,6 +406,11 @@ function Placa({ predio, unidade, indice, mudou, fumaca, onAbrir }: PlacaProps) 
         <span className="aptos__porta">{unidade.numero}</span>
         {unidade.status === 'vago' && <span className="aptos__etiqueta">Vago</span>}
       </span>
+      {os > 0 && (
+        <span className="aptos__os" aria-hidden="true">
+          🔧{os > 1 ? os : ''}
+        </span>
+      )}
       {fumaca && <Puf fonte={botao} />}
     </button>
   )

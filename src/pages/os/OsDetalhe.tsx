@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
-import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico } from '../../lib/os'
+import { SeletorApartamento } from '../../components/SeletorApartamento'
+import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularUnidade } from '../../lib/os'
 import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
 
 const dataHora = (iso: string | null) =>
@@ -21,6 +22,7 @@ export function OsDetalhe() {
   const [aviso, setAviso] = useState<string | null>(state?.aviso ?? null)
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
+  const [trocandoApto, setTrocandoApto] = useState(false)
 
   const carregar = useCallback(async () => {
     try {
@@ -73,6 +75,20 @@ export function OsDetalhe() {
     }
   }
 
+  async function trocarApto(unidadeId: string) {
+    setErro(null)
+    setOcupado('Salvando…')
+    try {
+      setOs(await vincularUnidade(os!.id, unidadeId || null))
+      setTrocandoApto(false)
+      setHist(await listarHistorico(os!.id))
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível trocar o apartamento')
+    } finally {
+      setOcupado(null)
+    }
+  }
+
   async function fechar() {
     if (!window.confirm('Fechar a OS? Ela vai para o Arquivo e não poderá mais ser alterada.')) return
     setErro(null)
@@ -121,6 +137,24 @@ export function OsDetalhe() {
       {os.status === 'cancelada' && <p className="aviso">OS cancelada: {os.motivo_cancelamento}</p>}
 
       <dl className="os-basica__dados">
+        <div>
+          <dt>Apartamento</dt>
+          {trocandoApto ? (
+            <dd className="form">
+              <SeletorApartamento valor={os.unidade_id ?? ''} onMudar={trocarApto} disabled={!!ocupado} />
+              <button type="button" className="os-basica__link" onClick={() => setTrocandoApto(false)}>cancelar</button>
+            </dd>
+          ) : (
+            <dd>
+              {os.unidade_rotulo ?? 'Sem apartamento'}
+              {!travada && (
+                <button type="button" className="os-basica__link" onClick={() => setTrocandoApto(true)}>
+                  {os.unidade_id ? 'trocar' : 'vincular'}
+                </button>
+              )}
+            </dd>
+          )}
+        </div>
         <div>
           <dt>Funcionário</dt>
           <dd>{os.tecnico || '—'}</dd>

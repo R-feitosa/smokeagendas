@@ -64,6 +64,40 @@ export async function mudarStatus(
   return data as OrdemServico
 }
 
+/** Troca (ou tira) o apartamento de uma OS aberta; o banco grava o rótulo. */
+export async function vincularUnidade(id: string, unidadeId: string | null): Promise<OrdemServico> {
+  const { data, error } = await supabase.from('os_ordens').update({ unidade_id: unidadeId }).eq('id', id).select('*').single()
+  if (error) throw erroLegivel(error, 'Não foi possível trocar o apartamento')
+  return data as OrdemServico
+}
+
+/** OS de um apartamento (as abertas primeiro), para a folha da aba Apartamentos. */
+export async function listarOSDaUnidade(unidadeId: string): Promise<OrdemServico[]> {
+  const { data, error } = await supabase
+    .from('os_ordens')
+    .select('*')
+    .eq('unidade_id', unidadeId)
+    .neq('status', 'cancelada')
+    .order('aberta_em', { ascending: false })
+    .limit(50)
+  if (error) throw erroLegivel(error, 'Não foi possível carregar as OS do apartamento')
+  const lista = data as OrdemServico[]
+  return [...lista.filter((o) => o.status !== 'concluida'), ...lista.filter((o) => o.status === 'concluida')]
+}
+
+/** Quantas OS abertas cada apartamento tem (marca no quadro de Apartamentos). */
+export async function osAbertasPorUnidade(): Promise<Map<string, number>> {
+  const { data, error } = await supabase
+    .from('os_ordens')
+    .select('unidade_id')
+    .not('unidade_id', 'is', null)
+    .not('status', 'in', '(concluida,cancelada)')
+  if (error) throw error
+  const m = new Map<string, number>()
+  for (const { unidade_id } of data as { unidade_id: string }[]) m.set(unidade_id, (m.get(unidade_id) ?? 0) + 1)
+  return m
+}
+
 // ---------------------------------------------------------------
 // Fotos
 // ---------------------------------------------------------------
@@ -175,9 +209,9 @@ export function exportarCsv(lista: OrdemServico[]): void {
   const dt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '')
   const dias = (o: OrdemServico) =>
     o.concluida_em ? String(Math.round(((new Date(o.concluida_em).getTime() - new Date(o.aberta_em).getTime()) / 86_400_000) * 10) / 10).replace('.', ',') : ''
-  const cab = ['Número', 'Situação', 'Funcionário', 'Problema', 'Relato do problema', 'Aberta em', 'Resolvida em', 'Dias para resolver']
+  const cab = ['Número', 'Situação', 'Apartamento', 'Funcionário', 'Problema', 'Relato do problema', 'Aberta em', 'Resolvida em', 'Dias para resolver']
   const linhas = lista.map((o) => [
-    o.numero, o.status === 'concluida' ? 'Resolvida' : ROTULO_STATUS[o.status], o.tecnico, o.problema, o.observacoes,
+    o.numero, o.status === 'concluida' ? 'Resolvida' : ROTULO_STATUS[o.status], o.unidade_rotulo, o.tecnico, o.problema, o.observacoes,
     dt(o.aberta_em), dt(o.concluida_em), dias(o),
   ])
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`

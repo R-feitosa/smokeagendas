@@ -97,13 +97,14 @@ export async function gerarPdfOS(
   doc.setTextColor(255, 255, 255).setFont('helvetica', 'bold').setFontSize(16)
   doc.text(`Ordem de Serviço ${os.numero}`, L, 12)
   doc.setFont('helvetica', 'normal').setFontSize(10)
-  doc.text(os.tecnico ? `Funcionário: ${os.tecnico}` : 'Registro de serviço', L, 19)
+  doc.text([os.unidade_rotulo, os.tecnico ? `Funcionário: ${os.tecnico}` : null].filter(Boolean).join(' · ') || 'Registro de serviço', L, 19)
   doc.setFont('helvetica', 'bold').text((os.status === 'concluida' ? 'RESOLVIDA' : ROTULO_STATUS[os.status]).toUpperCase(), R, 12, { align: 'right' })
   y = 34
   doc.setTextColor(17, 24, 39)
 
   titulo('Dados da OS')
   campos([
+    ['Apartamento', os.unidade_rotulo],
     ['Funcionário', os.tecnico ?? '—'],
     ['Aberta em', dt(os.aberta_em)],
     ['Resolvida em', os.concluida_em ? dt(os.concluida_em) : null],

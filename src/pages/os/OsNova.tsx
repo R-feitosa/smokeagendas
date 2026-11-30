@@ -1,15 +1,19 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link, useNavigate } from 'react-router-dom'
+import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { useEquipe } from '../../lib/equipe'
 import { criarOS, enviarFoto } from '../../lib/os'
 
 /**
- * Abrir OS — formulário básico: Funcionário, Problema, Relato e a foto do ANTES.
+ * Abrir OS — formulário básico: Apartamento (opcional), Funcionário, Problema, Relato e a foto do ANTES.
  * A foto é obrigatória para abrir (é a prova do problema); para fechar, a OS
  * exige a foto do problema resolvido (tela da OS).
  */
 export function OsNova() {
   const navigate = useNavigate()
+  // vindo da aba Apartamentos ("Abrir OS"), o apartamento já vem escolhido
+  const [params] = useSearchParams()
+  const [unidadeId, setUnidadeId] = useState(params.get('unidade') ?? '')
   const equipe = useEquipe()
   const input = useRef<HTMLInputElement>(null)
   const [funcionario, setFuncionario] = useState('')
@@ -37,6 +41,7 @@ export function OsNova() {
     setSalvando('Abrindo a OS…')
     try {
       const os = await criarOS({
+        unidade_id: unidadeId || null,
         tecnico: funcionario.trim() || null,
         problema: problema.trim(),
         observacoes: relato.trim() || null,
@@ -60,11 +65,20 @@ export function OsNova() {
 
   return (
     <section>
-      <Link to="/os" className="voltar">← Ordens de Serviço</Link>
+      {params.get('unidade') ? (
+        <Link to="/apartamentos" className="voltar">← Apartamentos</Link>
+      ) : (
+        <Link to="/os" className="voltar">← Ordens de Serviço</Link>
+      )}
       <h2>Nova OS</h2>
       <p className="sub os__datas">O número da OS é gerado ao salvar.</p>
 
       <form className="form os-basica" onSubmit={salvar}>
+        <label>
+          Apartamento
+          <SeletorApartamento valor={unidadeId} onMudar={setUnidadeId} disabled={!!salvando} />
+        </label>
+
         <label>
           Funcionário
           <input
@@ -87,7 +101,7 @@ export function OsNova() {
           <input
             value={problema}
             onChange={(e) => setProblema(e.target.value)}
-            placeholder="Ex.: Vazamento na pia do apto 302"
+            placeholder="Ex.: Vazamento na pia da cozinha"
             maxLength={200}
             required
           />

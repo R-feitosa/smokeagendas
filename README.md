@@ -75,7 +75,7 @@ compartilháveis têm prefixo próprio:
 | Job do pg_cron | `agenda-enviar-lembretes` |
 | Vault | `agenda_cron_secret` (gerado no banco), `agenda_project_url` |
 | Secrets das funções | `AGENDA_GROQ_API_KEY` (ou `AGENDA_OPENAI_API_KEY`), `AGENDA_VAPID_PUBLIC_KEY`, `AGENDA_VAPID_PRIVATE_KEY`, `AGENDA_VAPID_SUBJECT`, `AGENDA_ALLOWED_ORIGINS` |
-| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos`, `agenda_0015_os_fechar_so_com_foto` (0012–0015 aplicadas em 30/11/2026) |
+| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos`, `agenda_0015_os_fechar_so_com_foto`, `agenda_0016_os_apartamento` (0012–0016 aplicadas em 30/11/2026) |
 
 **Único ponto compartilhado: o login.** Os usuários ficam no Authentication do rf-ops,
 mas estar lá **não dá acesso** à agenda. Só usa o app quem for habilitado:
@@ -144,7 +144,12 @@ Barra de baixo (no computador, menu lateral) com 4 abas:
 2. **Fechar OS:** só com a **foto do problema resolvido** — o botão fica travado até ela subir (o banco também recusa).
 3. **Arquivo:** OS fechadas saem de "Abertas" e ficam no Arquivo, por mês, só para consulta (busca, PDF de cada OS e planilha).
 
-Campos no banco: Funcionário → `tecnico`, Problema → `problema`, Relato → `observacoes`.
+Campos no banco: Apartamento → `unidade_id` (+ `unidade_rotulo`), Funcionário → `tecnico`, Problema → `problema`, Relato → `observacoes`.
+
+**OS × Apartamento (0016):** o campo Apartamento (opcional) usa a lista da aba Apartamentos.
+- Na aba Apartamentos, a placa com OS aberta ganha a marca 🔧; tocar na unidade mostra as OS dela e o botão **Abrir OS** (já com o apartamento escolhido).
+- O banco grava o rótulo ("Prédio · Apto 302") no vínculo: renomear o prédio depois não muda o registro. Unidade com OS registrada não pode ser apagada.
+- No Arquivo há filtro por apartamento; planilha e PDF trazem a coluna/campo Apartamento.
 Equipe gestor/técnico, checklist e assinatura (0013) continuam no banco, mas não aparecem na tela básica.
 
 

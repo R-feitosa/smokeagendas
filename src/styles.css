@@ -628,3 +628,16 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .os-basica__historico { margin-top: 18px; font-size: .88rem; }
 .os-basica__historico summary { cursor: pointer; color: var(--suave); font-weight: 600; margin-bottom: 8px; }
 .os-basica__bloco .btn--bloco, .os-basica__fotos .btn--bloco, .os-basica__fechar .btn--bloco { margin-top: 0; }
+.os-basica__link { margin-left: 10px; padding: 0; border: 0; background: none; font: inherit; font-size: .82rem; font-weight: 600; color: var(--cor); text-decoration: underline; }
+
+/* ---------- OS ligada ao apartamento ---------- */
+.aptos__os { position: absolute; top: -6px; right: -6px; min-width: 22px; height: 22px; padding: 0 4px; display: grid; place-items: center; border-radius: 999px; background: #fff; border: 1px solid var(--borda); box-shadow: 0 2px 6px rgba(18, 27, 69, .18); font-size: .68rem; font-weight: 700; color: var(--cor); line-height: 1; z-index: 1; }
+.folha__os { margin-top: 16px; padding-top: 14px; border-top: 1px solid var(--borda); display: flex; flex-direction: column; gap: 8px; }
+.folha__os-topo { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.folha__os-topo small { color: var(--suave); }
+.folha__os ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.folha__os li a { display: flex; align-items: center; gap: 8px; padding: 8px 10px; border: 1px solid var(--borda); border-radius: 10px; color: var(--texto); text-decoration: none; font-size: .88rem; }
+.folha__os-texto { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.folha__os li small { color: var(--suave); }
+.folha__os-mais { font-size: .82rem; color: var(--cor); }
+.folha__os-abrir { width: 100%; text-align: center; text-decoration: none; }
