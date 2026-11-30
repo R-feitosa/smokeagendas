@@ -104,15 +104,9 @@ insert into os_fotos (os_id, momento, caminho, legenda)
 select id, 'depois', '00000000-0000-0000-0000-00000000000a/' || id || '/depois/1.jpg', 'ligando'
 from os_ordens where problema = 'TV não liga';
 
-do $$ begin
-  update agenda.os_ordens set status = 'concluida' where problema = 'TV não liga';
-  insert into _resultado values ('não conclui sem descrever o serviço', false);
-exception when check_violation then
-  insert into _resultado values ('não conclui sem descrever o serviço', true);
-end $$;
-
-update os_ordens set status = 'concluida', servico_executado = 'Troca da fonte' where problema = 'TV não liga';
-insert into _resultado select 'conclui com antes + depois + serviço',
+-- 0015: fechar exige só as fotos (antes + resolvido); descrever o serviço é opcional
+update os_ordens set status = 'concluida' where problema = 'TV não liga';
+insert into _resultado select 'fecha com foto do antes + do resolvido, sem descrever o serviço',
   (select status = 'concluida' and concluida_em is not null from os_ordens where problema = 'TV não liga');
 
 -- travas da OS concluída

@@ -130,11 +130,7 @@ export type OrdemServico = {
 
 export type RespostaChecklist = 'ok' | 'nao_ok' | 'na' | null
 export type ItemChecklist = { item: string; resposta: RespostaChecklist; obs?: string }
-export type ModeloChecklist = { categoria: string; itens: string[]; ordem: number }
 
-export type PapelEquipe = 'gestor' | 'tecnico'
-export type Membro = { user_id: string; nome: string | null; papel: PapelEquipe }
-export type Equipe = { id: string; nome: string; meu_papel: PapelEquipe; membros: Membro[] }
 
 /** Campos que a pessoa preenche (o resto o servidor carimba) */
 export type DadosOS = Pick<

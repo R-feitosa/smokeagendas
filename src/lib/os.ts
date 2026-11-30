@@ -1,8 +1,6 @@
 import { supabase } from './supabase'
 import { prepararImagem } from './imagem'
-import type {
-  DadosOS, Equipe, FotoOS, HistoricoOS, ItemChecklist, ModeloChecklist, MomentoFoto, OrdemServico, PapelEquipe, StatusOS,
-} from './types'
+import type { DadosOS, FotoOS, HistoricoOS, MomentoFoto, OrdemServico, StatusOS } from './types'
 
 export const BUCKET_FOTOS = 'agenda-os-fotos'
 
@@ -14,18 +12,8 @@ export const ROTULO_STATUS: Record<StatusOS, string> = {
   cancelada: 'Cancelada',
 }
 
-export const ROTULO_TIPO = {
-  corretiva: 'Corretiva',
-  preventiva: 'Preventiva',
-  instalacao: 'Instalação',
-  garantia: 'Garantia',
-  vistoria: 'Vistoria',
-  outro: 'Outro',
-} as const
 
-export const ROTULO_PRIORIDADE = { baixa: 'Baixa', media: 'Média', alta: 'Alta', urgente: 'Urgente' } as const
 
-export const ROTULO_MOMENTO: Record<MomentoFoto, string> = { antes: 'Antes', durante: 'Durante', depois: 'Depois' }
 
 /** O banco devolve a mensagem da regra (ex.: falta foto de DEPOIS); mostramos ela à pessoa. */
 function erroLegivel(e: { message?: string } | null, padrao: string): Error {
@@ -55,15 +43,9 @@ export async function obterOS(id: string): Promise<OrdemServico> {
   return data as OrdemServico
 }
 
-export async function criarOS(dados: DadosOS & { checklist?: ItemChecklist[] }): Promise<OrdemServico> {
+export async function criarOS(dados: Partial<DadosOS>): Promise<OrdemServico> {
   const { data, error } = await supabase.from('os_ordens').insert(dados).select('*').single()
   if (error) throw erroLegivel(error, 'Não foi possível abrir a OS')
-  return data as OrdemServico
-}
-
-export async function atualizarOS(id: string, dados: Partial<DadosOS>): Promise<OrdemServico> {
-  const { data, error } = await supabase.from('os_ordens').update(dados).eq('id', id).select('*').single()
-  if (error) throw erroLegivel(error, 'Não foi possível salvar a OS')
   return data as OrdemServico
 }
 
@@ -138,11 +120,6 @@ export async function enviarFoto(
   }
 }
 
-export async function legendarFoto(id: string, legenda: string): Promise<void> {
-  const { error } = await supabase.from('os_fotos').update({ legenda: legenda.trim() || null }).eq('id', id)
-  if (error) throw erroLegivel(error, 'Não foi possível salvar a legenda')
-}
-
 /** Apaga o registro primeiro (o banco recusa se a OS estiver concluída); depois o arquivo. */
 export async function excluirFoto(foto: FotoOS): Promise<void> {
   const { error } = await supabase.from('os_fotos').delete().eq('id', foto.id)
@@ -158,92 +135,6 @@ export async function listarHistorico(osId: string): Promise<HistoricoOS[]> {
     .order('quando')
   if (error) throw erroLegivel(error, 'Não foi possível carregar o histórico')
   return data as HistoricoOS[]
-}
-
-// ---------------------------------------------------------------
-// Equipes
-// ---------------------------------------------------------------
-
-/** Equipes de quem está logado, com membros e nomes (vazio = uso individual). */
-export async function minhasEquipes(): Promise<Equipe[]> {
-  const { data, error } = await supabase.rpc('os_minhas_equipes')
-  if (error) throw erroLegivel(error, 'Não foi possível carregar as equipes')
-  const porId = new Map<string, Equipe>()
-  for (const l of (data ?? []) as {
-    equipe_id: string; equipe_nome: string; meu_papel: PapelEquipe; user_id: string; nome: string | null; papel: PapelEquipe
-  }[]) {
-    const e = porId.get(l.equipe_id) ?? { id: l.equipe_id, nome: l.equipe_nome, meu_papel: l.meu_papel, membros: [] }
-    e.membros.push({ user_id: l.user_id, nome: l.nome, papel: l.papel })
-    porId.set(l.equipe_id, e)
-  }
-  return [...porId.values()]
-}
-
-export async function definirMembro(equipeId: string, email: string, papel: PapelEquipe): Promise<void> {
-  const { error } = await supabase.rpc('os_definir_membro', { p_equipe: equipeId, p_email: email.trim(), p_papel: papel })
-  if (error) throw erroLegivel(error, 'Não foi possível incluir na equipe')
-}
-
-export async function removerMembro(equipeId: string, userId: string): Promise<void> {
-  const { error } = await supabase.rpc('os_remover_membro', { p_equipe: equipeId, p_user: userId })
-  if (error) throw erroLegivel(error, 'Não foi possível remover da equipe')
-}
-
-/** Nome de qualquer pessoa das minhas equipes (para mostrar o técnico). */
-export function nomeMembro(equipes: Equipe[], userId: string | null): string | null {
-  if (!userId) return null
-  for (const e of equipes) for (const m of e.membros) if (m.user_id === userId) return m.nome
-  return null
-}
-
-// ---------------------------------------------------------------
-// Checklist
-// ---------------------------------------------------------------
-
-export async function modelosChecklist(): Promise<ModeloChecklist[]> {
-  const { data, error } = await supabase.from('os_checklist_modelos').select('*').order('ordem')
-  if (error) throw erroLegivel(error, 'Não foi possível carregar os checklists')
-  return data as ModeloChecklist[]
-}
-
-export function checklistDoModelo(m: ModeloChecklist | undefined): ItemChecklist[] {
-  return (m?.itens ?? []).map((item) => ({ item, resposta: null }))
-}
-
-export async function salvarChecklist(osId: string, checklist: ItemChecklist[]): Promise<OrdemServico> {
-  const { data, error } = await supabase.from('os_ordens').update({ checklist }).eq('id', osId).select('*').single()
-  if (error) throw erroLegivel(error, 'Não foi possível salvar o checklist')
-  return data as OrdemServico
-}
-
-export const checklistPendentes = (c: ItemChecklist[]) => c.filter((i) => !i.resposta).length
-
-// ---------------------------------------------------------------
-// Assinatura do cliente (PNG no mesmo bucket, pasta "assinatura")
-// ---------------------------------------------------------------
-
-export async function salvarAssinatura(os: OrdemServico, png: Blob, nome: string): Promise<OrdemServico> {
-  const caminho = `${os.user_id}/${os.id}/assinatura/${crypto.randomUUID()}.png`
-  const { error: errUp } = await supabase.storage.from(BUCKET_FOTOS).upload(caminho, png, { contentType: 'image/png' })
-  if (errUp) throw new Error('Falha ao enviar a assinatura. Verifique a conexão.')
-  const { data, error } = await supabase
-    .from('os_ordens')
-    .update({ assinatura_caminho: caminho, assinatura_nome: nome.trim() })
-    .eq('id', os.id)
-    .select('*')
-    .single()
-  if (error) {
-    await supabase.storage.from(BUCKET_FOTOS).remove([caminho])
-    throw erroLegivel(error, 'Não foi possível registrar a assinatura')
-  }
-  if (os.assinatura_caminho) await supabase.storage.from(BUCKET_FOTOS).remove([os.assinatura_caminho])
-  return data as OrdemServico
-}
-
-export async function urlAssinada(caminho: string | null): Promise<string | null> {
-  if (!caminho) return null
-  const { data } = await supabase.storage.from(BUCKET_FOTOS).createSignedUrl(caminho, 3600)
-  return data?.signedUrl ?? null
 }
 
 // ---------------------------------------------------------------
@@ -279,31 +170,22 @@ export function calcularIndicadores(lista: OrdemServico[], agora = new Date()): 
   }
 }
 
-/** CSV com ";" e BOM (abre certo no Excel em PT-BR). */
-export function exportarCsv(lista: OrdemServico[], equipes: Equipe[] = []): void {
+/** Planilha do arquivo: CSV com ";" e BOM (abre certo no Excel em PT-BR). */
+export function exportarCsv(lista: OrdemServico[]): void {
   const dt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '')
-  const cab = [
-    'Número', 'Status', 'Cliente', 'Unidade', 'Tipo', 'Prioridade', 'Equipamento', 'Marca', 'Modelo',
-    'Nº série', 'Patrimônio', 'Solicitante', 'Técnico', 'Problema', 'Serviço executado', 'Peças',
-    'Valor', 'Aberta em', 'Prazo', 'Iniciada em', 'Concluída em', 'Atrasada',
-    'Equipe', 'Categoria', 'Checklist (itens não OK)', 'Assinado por', 'Assinado em',
-  ]
+  const dias = (o: OrdemServico) =>
+    o.concluida_em ? String(Math.round(((new Date(o.concluida_em).getTime() - new Date(o.aberta_em).getTime()) / 86_400_000) * 10) / 10).replace('.', ',') : ''
+  const cab = ['Número', 'Situação', 'Funcionário', 'Problema', 'Relato do problema', 'Aberta em', 'Resolvida em', 'Dias para resolver']
   const linhas = lista.map((o) => [
-    o.numero, ROTULO_STATUS[o.status], o.cliente, o.unidade, ROTULO_TIPO[o.tipo], ROTULO_PRIORIDADE[o.prioridade],
-    o.equipamento, o.marca, o.modelo, o.numero_serie, o.patrimonio, o.solicitante,
-    (o.equipe_id ? nomeMembro(equipes, o.tecnico_id) ?? (o.tecnico_id ? o.tecnico : null) : o.tecnico), o.problema,
-    o.servico_executado, o.pecas, o.valor != null ? String(o.valor).replace('.', ',') : '',
-    dt(o.aberta_em), dt(o.prazo), dt(o.iniciada_em), dt(o.concluida_em), estaAtrasada(o) ? 'Sim' : 'Não',
-    equipes.find((e) => e.id === o.equipe_id)?.nome ?? '', o.categoria,
-    (o.checklist ?? []).filter((i) => i.resposta === 'nao_ok').map((i) => i.item).join(' | '),
-    o.assinatura_nome, dt(o.assinado_em),
+    o.numero, o.status === 'concluida' ? 'Resolvida' : ROTULO_STATUS[o.status], o.tecnico, o.problema, o.observacoes,
+    dt(o.aberta_em), dt(o.concluida_em), dias(o),
   ])
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
-  const csv = '﻿' + [cab, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n')
+  const csv = '\ufeff' + [cab, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n')
   const url = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' }))
   const a = document.createElement('a')
   a.href = url
-  a.download = `ordens-de-servico-${new Date().toISOString().slice(0, 10)}.csv`
+  a.download = `os-arquivo-${new Date().toISOString().slice(0, 10)}.csv`
   a.click()
   URL.revokeObjectURL(url)
 }

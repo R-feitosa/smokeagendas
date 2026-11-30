@@ -1,7 +1,7 @@
 // Relatório da OS em PDF, gerado no próprio aparelho (nada sai para terceiros).
 // Carregado sob demanda (import dinâmico) para não pesar a abertura do app.
 import { jsPDF } from 'jspdf'
-import { descreverHistorico, ROTULO_PRIORIDADE, ROTULO_STATUS, ROTULO_TIPO, urlAssinada } from './os'
+import { descreverHistorico, ROTULO_STATUS } from './os'
 import type { FotoOS, HistoricoOS, OrdemServico } from './types'
 
 type Img = { dataUrl: string; w: number; h: number }
@@ -32,13 +32,11 @@ async function carregarImagem(url: string | undefined | null, max = 900, formato
 const dt = (iso: string | null | undefined) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'
 
-const RESPOSTA = { ok: 'OK', nao_ok: 'NÃO OK', na: 'N/A' } as const
 
 export async function gerarPdfOS(
   os: OrdemServico,
   fotos: FotoOS[],
   historico: HistoricoOS[],
-  extras: { equipe?: string | null; tecnico?: string | null } = {},
 ): Promise<Blob> {
   const doc = new jsPDF({ unit: 'mm', format: 'a4' })
   const L = 15, R = 195, W = R - L, TOPO = 15, BASE = 282
@@ -54,7 +52,7 @@ export async function gerarPdfOS(
   const titulo = (t: string) => {
     garantir(12)
     y += 3
-    doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(79, 70, 229)
+    doc.setFont('helvetica', 'bold').setFontSize(11).setTextColor(34, 53, 122)
     doc.text(t.toUpperCase(), L, y)
     doc.setDrawColor(229, 231, 235).line(L, y + 1.5, R, y + 1.5)
     y += 7
@@ -95,64 +93,24 @@ export async function gerarPdfOS(
   }
 
   // ---------- Cabeçalho ----------
-  doc.setFillColor(79, 70, 229).rect(0, 0, 210, 26, 'F')
+  doc.setFillColor(34, 53, 122).rect(0, 0, 210, 26, 'F')
   doc.setTextColor(255, 255, 255).setFont('helvetica', 'bold').setFontSize(16)
   doc.text(`Ordem de Serviço ${os.numero}`, L, 12)
   doc.setFont('helvetica', 'normal').setFontSize(10)
-  doc.text(`${os.cliente}${os.unidade ? ` · ${os.unidade}` : ''}`, L, 19)
-  doc.setFont('helvetica', 'bold').text(ROTULO_STATUS[os.status].toUpperCase(), R, 12, { align: 'right' })
+  doc.text(os.tecnico ? `Funcionário: ${os.tecnico}` : 'Registro de serviço', L, 19)
+  doc.setFont('helvetica', 'bold').text((os.status === 'concluida' ? 'RESOLVIDA' : ROTULO_STATUS[os.status]).toUpperCase(), R, 12, { align: 'right' })
   y = 34
   doc.setTextColor(17, 24, 39)
 
-  titulo('Chamado')
+  titulo('Dados da OS')
   campos([
-    ['Tipo', ROTULO_TIPO[os.tipo]],
-    ['Prioridade', ROTULO_PRIORIDADE[os.prioridade]],
+    ['Funcionário', os.tecnico ?? '—'],
     ['Aberta em', dt(os.aberta_em)],
-    ['Prazo', os.prazo ? dt(os.prazo) : null],
-    ['Iniciada em', os.iniciada_em ? dt(os.iniciada_em) : null],
-    ['Concluída em', os.concluida_em ? dt(os.concluida_em) : null],
-    ['Solicitante', os.solicitante],
-    ['Contato', os.contato],
-    ['Equipe', extras.equipe],
-    ['Técnico', extras.tecnico ?? os.tecnico],
+    ['Resolvida em', os.concluida_em ? dt(os.concluida_em) : null],
   ])
-
-  titulo('Equipamento')
-  campos([
-    ['Equipamento', os.equipamento],
-    ['Categoria', os.categoria],
-    ['Marca', os.marca],
-    ['Modelo', os.modelo],
-    ['Nº de série', os.numero_serie],
-    ['Patrimônio', os.patrimonio],
-  ])
-
-  titulo('Serviço')
-  bloco('Problema relatado', os.problema)
-  bloco('Diagnóstico', os.diagnostico)
-  bloco('Serviço executado', os.servico_executado)
-  bloco('Peças utilizadas', os.pecas)
-  if (os.valor != null) bloco('Valor', os.valor.toLocaleString('pt-BR', { style: 'currency', currency: 'BRL' }))
-  bloco('Observações', os.observacoes)
+  bloco('Problema', os.problema)
+  bloco('Relato do problema', os.observacoes)
   if (os.status === 'cancelada') bloco('Motivo do cancelamento', os.motivo_cancelamento)
-
-  // ---------- Checklist ----------
-  if (os.checklist?.length) {
-    titulo('Checklist')
-    doc.setFontSize(9)
-    for (const it of os.checklist) {
-      const obs = it.obs ? ` — ${it.obs}` : ''
-      const linhas = doc.splitTextToSize(`${it.item}${obs}`, W - 28) as string[]
-      garantir(linhas.length * 4.3 + 1.5)
-      const r = it.resposta ? RESPOSTA[it.resposta] : 'PENDENTE'
-      const cor: [number, number, number] =
-        it.resposta === 'ok' ? [4, 120, 87] : it.resposta === 'nao_ok' ? [185, 28, 28] : [107, 114, 128]
-      doc.setFont('helvetica', 'bold').setTextColor(...cor).text(r, L, y)
-      doc.setFont('helvetica', 'normal').setTextColor(17, 24, 39).text(linhas, L + 24, y)
-      y += linhas.length * 4.3 + 1.5
-    }
-  }
 
   // ---------- Fotos: antes × depois lado a lado ----------
   const carregar = (lista: FotoOS[]) => Promise.all(lista.map((f) => carregarImagem(f.url)))
@@ -178,10 +136,10 @@ export async function gerarPdfOS(
   }
 
   if (antes.length || depois.length) {
-    titulo('Fotos — antes × depois')
+    titulo('Fotos — antes × problema resolvido')
     doc.setFont('helvetica', 'bold').setFontSize(9).setTextColor(17, 24, 39)
     doc.text('ANTES', L, y)
-    doc.text('DEPOIS', L + COL + 6, y)
+    doc.text('RESOLVIDO', L + COL + 6, y)
     y += 3
     const linhas = Math.max(antes.length, depois.length)
     for (let i = 0; i < linhas; i++) {
@@ -200,26 +158,6 @@ export async function gerarPdfOS(
       const h2 = desenhar(imgDurante[i + 1], durante[i + 1], L + COL + 6, 70)
       y += Math.max(h1, h2) + 2
     }
-  }
-
-  // ---------- Assinatura ----------
-  titulo('Assinatura do cliente')
-  if (os.assinatura_caminho) {
-    const ass = await carregarImagem(await urlAssinada(os.assinatura_caminho), 600, 'png')
-    garantir(40)
-    if (ass) {
-      const k = Math.min(80 / ass.w, 28 / ass.h)
-      doc.addImage(ass.dataUrl, 'PNG', L, y, ass.w * k, ass.h * k)
-      y += ass.h * k + 2
-    }
-    doc.setDrawColor(156, 163, 175).line(L, y, L + 90, y)
-    y += 4.5
-    doc.setFont('helvetica', 'bold').setFontSize(9.5).setTextColor(17, 24, 39).text(os.assinatura_nome ?? '', L, y)
-    y += 4.5
-    doc.setFont('helvetica', 'normal').setFontSize(8).setTextColor(107, 114, 128).text(`Assinado em ${dt(os.assinado_em)}`, L, y)
-    y += 6
-  } else {
-    texto('Não colhida.')
   }
 
   // ---------- Histórico ----------

@@ -60,12 +60,6 @@ const Icone = {
       <path d="M14.5 6.5 17 4l3 3-2.5 2.5" />
     </svg>
   ),
-  alerta: (
-    <svg {...tracos}>
-      <path d="M12 4 21 19.5H3L12 4Z" />
-      <path d="M12 10v4M12 17h.01" />
-    </svg>
-  ),
   ok: (
     <svg {...tracos}>
       <circle cx="12" cy="12" r="8.5" />
@@ -287,26 +281,26 @@ export function Hoje() {
             <Indicador
               tom="azul"
               icone={Icone.ferramenta}
-              rotulo="OS em aberto"
+              rotulo="OS abertas"
               valor={os ? String(os.abertas) : '—'}
-              detalhe={os ? 'abertas, em andamento ou aguardando peça' : undefined}
-              para="/os"
-            />
-            <Indicador
-              tom={os?.atrasadas ? 'alerta' : 'azul'}
-              icone={Icone.alerta}
-              rotulo="OS atrasadas"
-              valor={os ? String(os.atrasadas) : '—'}
-              detalhe={os ? (os.atrasadas ? 'passaram do prazo' : 'nenhuma fora do prazo') : undefined}
+              detalhe={os ? 'esperando a foto do resolvido' : undefined}
               para="/os"
             />
             <Indicador
               tom="verde"
               icone={Icone.ok}
-              rotulo="OS concluídas no mês"
+              rotulo="Resolvidas no mês"
               valor={os ? String(os.concluidasMes) : '—'}
-              detalhe={os && os.noPrazoPct != null ? `${os.noPrazoPct}% no prazo` : undefined}
-              para="/os"
+              detalhe={os?.tempoMedioH != null ? `média de ${os.tempoMedioH < 48 ? `${os.tempoMedioH}h` : `${Math.round(os.tempoMedioH / 24)} dias`} para resolver` : undefined}
+              para="/os?ver=arquivo"
+            />
+            <Indicador
+              tom="ouro"
+              icone={Icone.vistoria}
+              rotulo="Arquivo de OS"
+              valor={ordens ? String(ordens.filter((o) => o.status === 'concluida').length) : '—'}
+              detalhe="resolvidas guardadas"
+              para="/os?ver=arquivo"
             />
           </div>
         </section>

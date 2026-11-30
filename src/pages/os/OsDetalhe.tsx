@@ -1,30 +1,26 @@
-import { useCallback, useEffect, useState } from 'react'
-import { Link, useParams } from 'react-router-dom'
-import { OsAssinatura } from '../../components/OsAssinatura'
-import { OsChecklist } from '../../components/OsChecklist'
-import { OsFotos } from '../../components/OsFotos'
-import { OsForm } from '../../components/OsForm'
-import { useOsContexto } from '../../hooks/useOsContexto'
-import {
-  atualizarOS, checklistDoModelo, checklistPendentes, estaAtrasada, listarFotos, listarHistorico, mudarStatus,
-  descreverHistorico, nomeMembro, obterOS, ROTULO_STATUS, salvarChecklist,
-} from '../../lib/os'
-import type { DadosOS, FotoOS, HistoricoOS, MomentoFoto, OrdemServico, StatusOS } from '../../lib/types'
+import { useCallback, useEffect, useRef, useState } from 'react'
+import { Link, useLocation, useParams } from 'react-router-dom'
+import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico } from '../../lib/os'
+import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
 
 const dataHora = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'
 
+/**
+ * Tela da OS (versão básica):
+ *   dados (funcionário, problema, relato) → foto do ANTES → FECHAR com a foto do problema resolvido.
+ * Fechada, a OS vai para o Arquivo e fica só para consulta (o banco trava edição e fotos).
+ */
 export function OsDetalhe() {
   const { id = '' } = useParams()
-  const ctx = useOsContexto()
+  const { state } = useLocation() as { state?: { aviso?: string } }
   const [os, setOs] = useState<OrdemServico | null>(null)
   const [fotos, setFotos] = useState<FotoOS[]>([])
   const [hist, setHist] = useState<HistoricoOS[]>([])
   const [erro, setErro] = useState<string | null>(null)
-  const [aviso, setAviso] = useState<string | null>(null)
-  const [salvando, setSalvando] = useState(false)
+  const [aviso, setAviso] = useState<string | null>(state?.aviso ?? null)
+  const [ocupado, setOcupado] = useState<string | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
-  const [versao, setVersao] = useState(0) // remonta formulário/checklist após mudanças do servidor
 
   const carregar = useCallback(async () => {
     try {
@@ -42,64 +38,63 @@ export function OsDetalhe() {
   }, [carregar])
 
   if (erro && !os) return <p className="erro">{erro}</p>
-  if (!os || !ctx.pronto) return <p>Carregando…</p>
+  if (!os) return <p>Carregando…</p>
 
-  const qtd = (m: MomentoFoto) => fotos.filter((f) => f.momento === m).length
-  const pendentes = checklistPendentes(os.checklist ?? [])
-  const pronta = {
-    antes: qtd('antes') > 0,
-    depois: qtd('depois') > 0,
-    servico: !!os.servico_executado?.trim(),
-    checklist: pendentes === 0,
-  }
-  const podeConcluir = pronta.antes && pronta.depois && pronta.servico && pronta.checklist
-  const travada = os.status === 'concluida' || os.status === 'cancelada'
-  const podeCancelar = os.user_id === ctx.meuId || ctx.souGestor(os.equipe_id)
-  const equipe = ctx.equipes.find((e) => e.id === os.equipe_id)
-  const tecnico = os.equipe_id ? nomeMembro(ctx.equipes, os.tecnico_id) ?? (os.tecnico_id ? os.tecnico : null) : os.tecnico
+  const fechada = os.status === 'concluida'
+  const travada = fechada || os.status === 'cancelada'
+  const antes = fotos.filter((f) => f.momento === 'antes')
+  const depois = fotos.filter((f) => f.momento === 'depois')
 
-  async function acao(fn: () => Promise<OrdemServico>, msg: string) {
+  async function anexar(momento: MomentoFoto, arquivos: File[]) {
     setErro(null)
     setAviso(null)
-    setSalvando(true)
     try {
-      setOs(await fn())
-      setVersao((v) => v + 1)
-      setAviso(msg)
-      setHist(await listarHistorico(id))
+      for (let i = 0; i < arquivos.length; i++) {
+        setOcupado(`Enviando foto ${i + 1} de ${arquivos.length}…`)
+        await enviarFoto(os!, momento, arquivos[i])
+      }
     } catch (e) {
-      setErro(e instanceof Error ? e.message : 'Falha')
+      setErro(e instanceof Error ? e.message : 'Falha ao enviar a foto')
     } finally {
-      setSalvando(false)
+      setOcupado(null)
+      carregar()
     }
   }
 
-  const trocar = (status: StatusOS, extra: Parameters<typeof mudarStatus>[2] = {}) =>
-    acao(() => mudarStatus(os.id, status, extra), `Status: ${ROTULO_STATUS[status]}`)
+  async function remover(f: FotoOS) {
+    if (!window.confirm('Remover esta foto? A remoção fica registrada no histórico.')) return
+    setErro(null)
+    try {
+      await excluirFoto(f)
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Falha ao remover')
+    } finally {
+      carregar()
+    }
+  }
 
-  function salvar(d: DadosOS) {
-    const atual = os!
-    // trocou a categoria: oferece carregar o checklist do novo modelo
-    const trocaChecklist =
-      d.categoria !== atual.categoria && d.categoria &&
-      ((atual.checklist ?? []).length === 0 ||
-        window.confirm('Substituir o checklist atual pelo da nova categoria? As respostas atuais serão perdidas.'))
-    acao(async () => {
-      const salva = await atualizarOS(atual.id, d)
-      if (!trocaChecklist) return salva
-      return salvarChecklist(atual.id, checklistDoModelo(ctx.modelos.find((m) => m.categoria === d.categoria)))
-    }, 'Alterações salvas')
+  async function fechar() {
+    if (!window.confirm('Fechar a OS? Ela vai para o Arquivo e não poderá mais ser alterada.')) return
+    setErro(null)
+    setOcupado('Fechando…')
+    try {
+      setOs(await mudarStatus(os!.id, 'concluida'))
+      setAviso('OS fechada e guardada no Arquivo.')
+      setHist(await listarHistorico(os!.id))
+    } catch (e) {
+      setErro(e instanceof Error ? e.message : 'Não foi possível fechar a OS')
+    } finally {
+      setOcupado(null)
+    }
   }
 
   async function pdf() {
     setGerandoPdf(true)
     setErro(null)
     try {
-      // fotos com URL assinada recente (as da tela podem ter expirado)
       const [frescas, historico] = await Promise.all([listarFotos(os!.id), listarHistorico(os!.id)])
       const { gerarPdfOS, entregarPdf } = await import('../../lib/osPdf')
-      const blob = await gerarPdfOS(os!, frescas, historico, { equipe: equipe?.nome, tecnico })
-      await entregarPdf(blob, `${os!.numero}.pdf`)
+      await entregarPdf(await gerarPdfOS(os!, frescas, historico), `${os!.numero}.pdf`)
     } catch {
       setErro('Não foi possível gerar o PDF. Tente de novo.')
     } finally {
@@ -108,122 +103,151 @@ export function OsDetalhe() {
   }
 
   return (
-    <section>
-      <Link to="/os" className="voltar">← Ordens de Serviço</Link>
+    <section className="os-basica">
+      <Link to={fechada ? '/os?ver=arquivo' : '/os'} className="voltar">
+        ← {fechada ? 'Arquivo de OS' : 'Ordens de Serviço'}
+      </Link>
       <div className="os__topo">
         <h2>{os.numero}</h2>
-        <span className={`status status--${os.status}`}>{ROTULO_STATUS[os.status]}</span>
+        <span className={`status status--${os.status}`}>{fechada ? 'Resolvida' : ROTULO_STATUS[os.status]}</span>
       </div>
       <p className="sub os__datas">
         Aberta {dataHora(os.aberta_em)}
-        {os.prazo && <> · prazo {dataHora(os.prazo)}{estaAtrasada(os) && ' ⚠️'}</>}
-        {os.concluida_em && <> · concluída {dataHora(os.concluida_em)}</>}
-        {os.cancelada_em && <> · cancelada {dataHora(os.cancelada_em)}</>}
-        {equipe && <> · {equipe.nome}</>}
-        {tecnico && <> · técnico: {tecnico}</>}
+        {os.concluida_em && <> · fechada {dataHora(os.concluida_em)}</>}
       </p>
 
       {erro && <p className="erro">{erro}</p>}
       {aviso && <p className="ok">{aviso}</p>}
-      {os.status === 'cancelada' && <p className="aviso">Motivo do cancelamento: {os.motivo_cancelamento}</p>}
+      {os.status === 'cancelada' && <p className="aviso">OS cancelada: {os.motivo_cancelamento}</p>}
 
-      <div className="acoes-status">
-        {os.status === 'aberta' && (
-          <button className="btn" disabled={salvando} onClick={() => trocar('em_andamento')}>▶ Iniciar atendimento</button>
+      <dl className="os-basica__dados">
+        <div>
+          <dt>Funcionário</dt>
+          <dd>{os.tecnico || '—'}</dd>
+        </div>
+        <div>
+          <dt>Problema</dt>
+          <dd>{os.problema}</dd>
+        </div>
+        {(os.observacoes || !travada) && (
+          <div>
+            <dt>Relato do problema</dt>
+            <dd className="os-basica__relato">{os.observacoes || '—'}</dd>
+          </div>
         )}
-        {os.status === 'em_andamento' && (
-          <button className="btn btn--sec" disabled={salvando} onClick={() => trocar('aguardando_peca')}>⏸ Aguardando peça</button>
-        )}
-        {os.status === 'aguardando_peca' && (
-          <button className="btn" disabled={salvando} onClick={() => trocar('em_andamento')}>▶ Retomar</button>
-        )}
-        {!travada && (
-          <button
-            className="btn btn--ok"
-            disabled={salvando || !podeConcluir}
-            onClick={() => window.confirm('Concluir a OS? Depois disso fotos, checklist e assinatura ficam travados.') && trocar('concluida')}
-          >
-            ✓ Concluir OS
-          </button>
-        )}
-        {os.status === 'concluida' && (
-          <button
-            className="btn btn--sec"
-            disabled={salvando}
-            onClick={() => window.confirm('Reabrir a OS? A reabertura fica no histórico.') && trocar('em_andamento')}
-          >
-            ↺ Reabrir
-          </button>
-        )}
-        <button className="btn btn--sec" disabled={gerandoPdf} onClick={pdf}>
-          {gerandoPdf ? 'Gerando PDF…' : '📄 PDF da OS'}
-        </button>
-        {!travada && podeCancelar && (
-          <button
-            className="btn btn--perigo"
-            disabled={salvando}
-            onClick={() => {
-              const motivo = window.prompt('Motivo do cancelamento (obrigatório). Cancelamento é definitivo.')
-              if (motivo?.trim()) trocar('cancelada', { motivo_cancelamento: motivo.trim() })
-            }}
-          >
-            Cancelar OS
-          </button>
-        )}
-      </div>
+      </dl>
 
-      {!travada && (
-        <ul className="checklist">
-          <li className={pronta.antes ? 'ok' : ''}>{pronta.antes ? '✓' : '○'} Foto de antes</li>
-          <li className={pronta.depois ? 'ok' : ''}>{pronta.depois ? '✓' : '○'} Foto de depois</li>
-          <li className={pronta.checklist ? 'ok' : ''}>
-            {pronta.checklist ? '✓' : '○'} Checklist respondido{pendentes ? ` (${pendentes} pendente${pendentes > 1 ? 's' : ''})` : ''}
-          </li>
-          <li className={pronta.servico ? 'ok' : ''}>{pronta.servico ? '✓' : '○'} Serviço executado descrito (e salvo)</li>
-          <li className={os.assinatura_caminho ? 'ok' : ''}>{os.assinatura_caminho ? '✓' : '○'} Assinatura do cliente (opcional)</li>
-        </ul>
+      <BlocoFotos
+        titulo="Foto do antes"
+        fotos={antes}
+        podeMexer={!travada && !ocupado}
+        onAnexar={(a) => anexar('antes', a)}
+        onRemover={remover}
+      />
+
+      {fechada ? (
+        <BlocoFotos titulo="Foto do problema resolvido" fotos={depois} podeMexer={false} onAnexar={() => {}} onRemover={() => {}} />
+      ) : (
+        !travada && (
+          <div className="os-basica__fechar">
+            <h3 className="secao">Fechar OS</h3>
+            <p className="sub os__datas">Para fechar, envie a foto do problema já resolvido.</p>
+            <BlocoFotos
+              titulo="Foto do problema resolvido"
+              fotos={depois}
+              podeMexer={!ocupado}
+              onAnexar={(a) => anexar('depois', a)}
+              onRemover={remover}
+              semMoldura
+            />
+            {ocupado && <p className="sub">{ocupado}</p>}
+            <button
+              className="btn btn--ok btn--bloco"
+              disabled={!!ocupado || depois.length === 0 || antes.length === 0}
+              onClick={fechar}
+            >
+              ✓ Fechar OS
+            </button>
+            {antes.length === 0 && <p className="erro">Falta a foto do antes.</p>}
+            {antes.length > 0 && depois.length === 0 && <p className="vazio">O botão libera depois da foto do problema resolvido.</p>}
+          </div>
+        )
       )}
 
-      <h3 className="secao">Fotos</h3>
-      <OsFotos os={os} fotos={fotos} onMudou={carregar} />
+      {fechada && (
+        <button className="btn btn--sec btn--bloco" disabled={gerandoPdf} onClick={pdf}>
+          {gerandoPdf ? 'Gerando PDF…' : '📄 Baixar registro em PDF'}
+        </button>
+      )}
 
-      <h3 className="secao">Checklist{os.categoria ? ` · ${os.categoria}` : ''}</h3>
-      <OsChecklist key={`ck-${versao}`} os={os} travada={travada} onSalvo={setOs} />
-
-      <h3 className="secao">Assinatura do cliente</h3>
-      <OsAssinatura
-        os={os}
-        travada={travada}
-        onSalvo={(o) => {
-          setOs(o)
-          setAviso('Assinatura registrada')
-          listarHistorico(id).then(setHist)
-        }}
-      />
-
-      <h3 className="secao">Dados da OS</h3>
-      {travada && <p className="sub">OS {ROTULO_STATUS[os.status].toLowerCase()}: dados somente leitura.</p>}
-      <OsForm
-        key={`form-${versao}`}
-        inicial={os}
-        equipes={ctx.equipes}
-        modelos={ctx.modelos}
-        meuId={ctx.meuId}
-        bloqueado={travada}
-        salvando={salvando}
-        textoBotao="Salvar alterações"
-        onSalvar={salvar}
-      />
-
-      <h3 className="secao">Histórico</h3>
-      <ul className="historico">
-        {hist.map((h) => (
-          <li key={h.id}>
-            <time>{dataHora(h.quando)}</time> {descreverHistorico(h)}
-            {h.autor_nome && <small> · {h.autor_nome}</small>}
-          </li>
-        ))}
-      </ul>
+      <details className="os-basica__historico">
+        <summary>Histórico ({hist.length})</summary>
+        <ul className="historico">
+          {hist.map((h) => (
+            <li key={h.id}>
+              <time>{dataHora(h.quando)}</time> {descreverHistorico(h)}
+              {h.autor_nome && <small> · {h.autor_nome}</small>}
+            </li>
+          ))}
+        </ul>
+      </details>
     </section>
+  )
+}
+
+function BlocoFotos({
+  titulo, fotos, podeMexer, onAnexar, onRemover, semMoldura = false,
+}: {
+  titulo: string
+  fotos: FotoOS[]
+  podeMexer: boolean
+  onAnexar: (arquivos: File[]) => void
+  onRemover: (f: FotoOS) => void
+  semMoldura?: boolean
+}) {
+  const input = useRef<HTMLInputElement>(null)
+  return (
+    <div className={semMoldura ? 'os-basica__bloco os-basica__bloco--solto' : 'os-basica__bloco'}>
+      <strong>{titulo}</strong>
+      {fotos.length > 0 ? (
+        <ul className="fotos__grade">
+          {fotos.map((f) => (
+            <li key={f.id} className="foto">
+              <a href={f.url} target="_blank" rel="noreferrer">
+                {f.url ? <img src={f.url} alt={titulo} loading="lazy" /> : <span>sem prévia</span>}
+              </a>
+              <small>{new Date(f.criado_em).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' })}</small>
+              {podeMexer && (
+                <button type="button" className="os-basica__tirar" aria-label="Remover foto" onClick={() => onRemover(f)}>
+                  ✕
+                </button>
+              )}
+            </li>
+          ))}
+        </ul>
+      ) : (
+        !podeMexer && <p className="vazio">Sem foto.</p>
+      )}
+      {podeMexer && (
+        <>
+          <button type="button" className="btn btn--sec btn--bloco" onClick={() => input.current?.click()}>
+            📷 {fotos.length ? 'Adicionar outra foto' : 'Tirar ou escolher foto'}
+          </button>
+          <input
+            ref={input}
+            type="file"
+            accept="image/*"
+            capture="environment"
+            multiple
+            hidden
+            onChange={(e) => {
+              const a = Array.from(e.target.files ?? [])
+              e.target.value = ''
+              if (a.length) onAnexar(a)
+            }}
+          />
+        </>
+      )}
+    </div>
   )
 }
