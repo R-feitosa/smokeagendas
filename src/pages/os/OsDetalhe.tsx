@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { gastosProntos, PerguntaGastos, ResumoGastos, type RespostaGastos } from '../../components/OsGastos'
 import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularUnidade } from '../../lib/os'
 import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
@@ -23,6 +24,7 @@ export function OsDetalhe() {
   const [ocupado, setOcupado] = useState<string | null>(null)
   const [gerandoPdf, setGerandoPdf] = useState(false)
   const [trocandoApto, setTrocandoApto] = useState(false)
+  const [gastos, setGastos] = useState<RespostaGastos>({ teve: null, linhas: [] })
 
   const carregar = useCallback(async () => {
     try {
@@ -90,11 +92,14 @@ export function OsDetalhe() {
   }
 
   async function fechar() {
+    const g = gastosProntos(gastos)
+    if (!g) return
     if (!window.confirm('Fechar a OS? Ela vai para o Arquivo e não poderá mais ser alterada.')) return
     setErro(null)
     setOcupado('Fechando…')
     try {
-      setOs(await mudarStatus(os!.id, 'concluida'))
+      // fecha e grava os gastos na mesma operação (o banco confere tudo junto)
+      setOs(await mudarStatus(os!.id, 'concluida', g))
       setAviso('OS fechada e guardada no Arquivo.')
       setHist(await listarHistorico(os!.id))
     } catch (e) {
@@ -156,7 +161,7 @@ export function OsDetalhe() {
           )}
         </div>
         <div>
-          <dt>Funcionário</dt>
+          <dt>Quem resolve</dt>
           <dd>{os.tecnico || '—'}</dd>
         </div>
         <div>
@@ -180,12 +185,15 @@ export function OsDetalhe() {
       />
 
       {fechada ? (
-        <BlocoFotos titulo="Foto do problema resolvido" fotos={depois} podeMexer={false} onAnexar={() => {}} onRemover={() => {}} />
+        <>
+          <BlocoFotos titulo="Foto do problema resolvido" fotos={depois} podeMexer={false} onAnexar={() => {}} onRemover={() => {}} />
+          <ResumoGastos teve={os.teve_gasto} gastos={os.gastos ?? []} total={os.gasto_total ?? 0} />
+        </>
       ) : (
         !travada && (
           <div className="os-basica__fechar">
             <h3 className="secao">Fechar OS</h3>
-            <p className="sub os__datas">Para fechar, envie a foto do problema já resolvido.</p>
+            <p className="sub os__datas">Para fechar, envie a foto do problema já resolvido e diga se teve gasto.</p>
             <BlocoFotos
               titulo="Foto do problema resolvido"
               fotos={depois}
@@ -194,16 +202,20 @@ export function OsDetalhe() {
               onRemover={remover}
               semMoldura
             />
+            <PerguntaGastos valor={gastos} onMudar={setGastos} disabled={!!ocupado} />
             {ocupado && <p className="sub">{ocupado}</p>}
             <button
               className="btn btn--ok btn--bloco"
-              disabled={!!ocupado || depois.length === 0 || antes.length === 0}
+              disabled={!!ocupado || depois.length === 0 || antes.length === 0 || !gastosProntos(gastos)}
               onClick={fechar}
             >
               ✓ Fechar OS
             </button>
             {antes.length === 0 && <p className="erro">Falta a foto do antes.</p>}
             {antes.length > 0 && depois.length === 0 && <p className="vazio">O botão libera depois da foto do problema resolvido.</p>}
+            {antes.length > 0 && depois.length > 0 && !gastosProntos(gastos) && (
+              <p className="vazio">{gastos.teve === null ? 'Responda se teve algum gasto.' : 'Preencha com o quê e quanto foi gasto.'}</p>
+            )}
           </div>
         )
       )}

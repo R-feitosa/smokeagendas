@@ -1,5 +1,8 @@
 import { supabase } from './supabase'
 import { prepararImagem } from './imagem'
+import { brl } from './valor'
+
+export { brl, lerValor } from './valor'
 import type { DadosOS, FotoOS, HistoricoOS, MomentoFoto, OrdemServico, StatusOS } from './types'
 
 export const BUCKET_FOTOS = 'agenda-os-fotos'
@@ -21,8 +24,10 @@ function erroLegivel(e: { message?: string } | null, padrao: string): Error {
   if (/os_concluida_tem_servico/.test(msg)) return new Error('Descreva o serviço executado antes de concluir')
   if (/os_cancelada_tem_motivo/.test(msg)) return new Error('Informe o motivo do cancelamento')
   if (/os_checklist_valido/.test(msg)) return new Error('Checklist inválido')
+  if (/os_gastos_validos/.test(msg)) return new Error('Confira os gastos: cada um precisa de descrição e valor maior que zero')
+  if (/os_gastos_coerentes/.test(msg)) return new Error('Marcou "não teve gasto", mas há gastos preenchidos')
   if (/os_assinatura_coerente/.test(msg)) return new Error('Informe o nome de quem assinou')
-  if (/^(Para concluir|OS |Uma OS|Número|Só |A foto|A equipe|Você não|Sem equipe|O técnico|Pessoa não|Checklist)/.test(msg))
+  if (/^(Para fechar|Para concluir|OS |Uma OS|Número|Só |A foto|A equipe|Você não|Sem equipe|O técnico|Pessoa não|Checklist)/.test(msg))
     return new Error(msg)
   return new Error(padrao)
 }
@@ -52,7 +57,7 @@ export async function criarOS(dados: Partial<DadosOS>): Promise<OrdemServico> {
 export async function mudarStatus(
   id: string,
   status: StatusOS,
-  extra: Partial<Pick<OrdemServico, 'servico_executado' | 'motivo_cancelamento'>> = {},
+  extra: Partial<Pick<OrdemServico, 'servico_executado' | 'motivo_cancelamento' | 'teve_gasto' | 'gastos'>> = {},
 ): Promise<OrdemServico> {
   const { data, error } = await supabase
     .from('os_ordens')
@@ -186,6 +191,7 @@ export type IndicadoresOS = {
   concluidasMes: number
   noPrazoPct: number | null // % concluídas (no mês) dentro do prazo, entre as que tinham prazo
   tempoMedioH: number | null // abertura → conclusão (mês), em horas
+  gastoMes: number          // R$ gastos nas OS resolvidas no mês
 }
 
 export function calcularIndicadores(lista: OrdemServico[], agora = new Date()): IndicadoresOS {
@@ -200,6 +206,7 @@ export function calcularIndicadores(lista: OrdemServico[], agora = new Date()): 
     atrasadas: ativas.filter((o) => estaAtrasada(o, agora.getTime())).length,
     concluidasMes: concl.length,
     noPrazoPct: comPrazo.length ? Math.round((noPrazo.length / comPrazo.length) * 100) : null,
+    gastoMes: Math.round(concl.reduce((t, o) => t + Number(o.gasto_total ?? 0), 0) * 100) / 100,
     tempoMedioH: horas.length ? Math.round((horas.reduce((a, b) => a + b, 0) / horas.length) * 10) / 10 : null,
   }
 }
@@ -209,10 +216,13 @@ export function exportarCsv(lista: OrdemServico[]): void {
   const dt = (iso: string | null) => (iso ? new Date(iso).toLocaleString('pt-BR') : '')
   const dias = (o: OrdemServico) =>
     o.concluida_em ? String(Math.round(((new Date(o.concluida_em).getTime() - new Date(o.aberta_em).getTime()) / 86_400_000) * 10) / 10).replace('.', ',') : ''
-  const cab = ['Número', 'Situação', 'Apartamento', 'Funcionário', 'Problema', 'Relato do problema', 'Aberta em', 'Resolvida em', 'Dias para resolver']
+  const cab = ['Número', 'Situação', 'Apartamento', 'Quem resolveu', 'Problema', 'Relato do problema', 'Aberta em', 'Resolvida em', 'Dias para resolver', 'Teve gasto', 'Gastos (com o quê)', 'Total gasto (R$)']
   const linhas = lista.map((o) => [
     o.numero, o.status === 'concluida' ? 'Resolvida' : ROTULO_STATUS[o.status], o.unidade_rotulo, o.tecnico, o.problema, o.observacoes,
     dt(o.aberta_em), dt(o.concluida_em), dias(o),
+    o.teve_gasto == null ? '' : o.teve_gasto ? 'Sim' : 'Não',
+    (o.gastos ?? []).map((g) => `${g.descricao}: ${brl(g.valor)}`).join(' | '),
+    o.teve_gasto ? String(o.gasto_total ?? 0).replace('.', ',') : '',
   ])
   const esc = (v: unknown) => `"${String(v ?? '').replace(/"/g, '""').replace(/\r?\n/g, ' ')}"`
   const csv = '\ufeff' + [cab, ...linhas].map((l) => l.map(esc).join(';')).join('\r\n')
@@ -238,3 +248,4 @@ export function descreverHistorico(h: HistoricoOS): string {
     case 'edicao': return 'Dados editados'
   }
 }
+

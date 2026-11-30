@@ -1,7 +1,7 @@
 // Relatório da OS em PDF, gerado no próprio aparelho (nada sai para terceiros).
 // Carregado sob demanda (import dinâmico) para não pesar a abertura do app.
 import { jsPDF } from 'jspdf'
-import { descreverHistorico, ROTULO_STATUS } from './os'
+import { brl, descreverHistorico, ROTULO_STATUS } from './os'
 import type { FotoOS, HistoricoOS, OrdemServico } from './types'
 
 type Img = { dataUrl: string; w: number; h: number }
@@ -97,7 +97,7 @@ export async function gerarPdfOS(
   doc.setTextColor(255, 255, 255).setFont('helvetica', 'bold').setFontSize(16)
   doc.text(`Ordem de Serviço ${os.numero}`, L, 12)
   doc.setFont('helvetica', 'normal').setFontSize(10)
-  doc.text([os.unidade_rotulo, os.tecnico ? `Funcionário: ${os.tecnico}` : null].filter(Boolean).join(' · ') || 'Registro de serviço', L, 19)
+  doc.text([os.unidade_rotulo, os.tecnico ? `Responsável: ${os.tecnico}` : null].filter(Boolean).join(' · ') || 'Registro de serviço', L, 19)
   doc.setFont('helvetica', 'bold').text((os.status === 'concluida' ? 'RESOLVIDA' : ROTULO_STATUS[os.status]).toUpperCase(), R, 12, { align: 'right' })
   y = 34
   doc.setTextColor(17, 24, 39)
@@ -105,13 +105,32 @@ export async function gerarPdfOS(
   titulo('Dados da OS')
   campos([
     ['Apartamento', os.unidade_rotulo],
-    ['Funcionário', os.tecnico ?? '—'],
+    ['Quem resolve', os.tecnico ?? '—'],
     ['Aberta em', dt(os.aberta_em)],
     ['Resolvida em', os.concluida_em ? dt(os.concluida_em) : null],
   ])
   bloco('Problema', os.problema)
   bloco('Relato do problema', os.observacoes)
   if (os.status === 'cancelada') bloco('Motivo do cancelamento', os.motivo_cancelamento)
+
+  if (os.teve_gasto != null) {
+    titulo('Gastos')
+    if (!os.teve_gasto) texto('Não teve gasto.')
+    else {
+      doc.setFontSize(9.5)
+      for (const g of os.gastos ?? []) {
+        garantir(6)
+        doc.setFont('helvetica', 'normal').setTextColor(17, 24, 39).text(doc.splitTextToSize(g.descricao, W - 40)[0], L, y)
+        doc.text(brl(g.valor), R, y, { align: 'right' })
+        y += 5.5
+      }
+      garantir(8)
+      doc.setDrawColor(229, 231, 235).line(L, y - 2, R, y - 2)
+      doc.setFont('helvetica', 'bold').text('Total', L, y + 3)
+      doc.text(brl(Number(os.gasto_total ?? 0)), R, y + 3, { align: 'right' })
+      y += 9
+    }
+  }
 
   // ---------- Fotos: antes × depois lado a lado ----------
   const carregar = (lista: FotoOS[]) => Promise.all(lista.map((f) => carregarImagem(f.url)))

@@ -125,12 +125,21 @@ export type OrdemServico = {
   unidade_id: string | null
   /** "Prédio · Apto 304", gravado pelo banco no vínculo (fica no registro) */
   unidade_rotulo: string | null
+  /** resposta ao fechar: teve gasto? (null = ainda não respondido) */
+  teve_gasto: boolean | null
+  /** com o quê e quanto */
+  gastos: Gasto[]
+  /** soma dos gastos, calculada pelo banco */
+  gasto_total: number
   categoria: string | null
   checklist: ItemChecklist[]
   assinatura_caminho: string | null
   assinatura_nome: string | null
   assinado_em: string | null
 }
+
+/** Um gasto da OS: com o quê e quanto (R$) */
+export type Gasto = { descricao: string; valor: number }
 
 export type RespostaChecklist = 'ok' | 'nao_ok' | 'na' | null
 export type ItemChecklist = { item: string; resposta: RespostaChecklist; obs?: string }

@@ -6,7 +6,7 @@ import { IconeMic } from '../components/Recorder'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { useAcaoNotificacao } from '../hooks/useAcaoNotificacao'
 import { concluirEvento, excluirEvento, listarEventos, listarPredios, listarVistorias, meuNome } from '../lib/api'
-import { calcularIndicadores, listarOS } from '../lib/os'
+import { brl, calcularIndicadores, listarOS } from '../lib/os'
 import { resumir } from '../lib/apartamentos'
 import { dataPorExtenso, hora, inicioDoDia, somarDias } from '../lib/datas'
 import type { Evento, OrdemServico, Predio } from '../lib/types'
@@ -291,7 +291,14 @@ export function Hoje() {
               icone={Icone.ok}
               rotulo="Resolvidas no mês"
               valor={os ? String(os.concluidasMes) : '—'}
-              detalhe={os?.tempoMedioH != null ? `média de ${os.tempoMedioH < 48 ? `${os.tempoMedioH}h` : `${Math.round(os.tempoMedioH / 24)} dias`} para resolver` : undefined}
+              detalhe={
+                os
+                  ? [
+                      os.gastoMes > 0 && `${brl(os.gastoMes)} gastos`,
+                      os.tempoMedioH != null && `média de ${os.tempoMedioH < 48 ? `${os.tempoMedioH}h` : `${Math.round(os.tempoMedioH / 24)} dias`}`,
+                    ].filter(Boolean).join(' · ') || undefined
+                  : undefined
+              }
               para="/os?ver=arquivo"
             />
             <Indicador

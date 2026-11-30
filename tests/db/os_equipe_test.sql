@@ -177,7 +177,7 @@ where problema = 'TV loja 1';
 insert into _resultado select 'assinado_em carimbado pelo servidor',
   (select assinado_em > now() - interval '1 minute' from os_ordens where problema = 'TV loja 1');
 
-update os_ordens set status = 'concluida', servico_executado = 'Troca da fonte' where problema = 'TV loja 1';
+update os_ordens set status = 'concluida', servico_executado = 'Troca da fonte', teve_gasto = false where problema = 'TV loja 1';
 insert into _resultado select 'técnico conclui com fotos + checklist + serviço',
   (select status = 'concluida' from os_ordens where problema = 'TV loja 1');
 

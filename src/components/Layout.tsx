@@ -3,6 +3,7 @@ import { useEffect, useRef } from 'react'
 import { liberarSom, tocarAlerta } from '../lib/som'
 import { Fumaca, type FumacaHandle } from './Fumaca'
 import { CHAMINE, Marca } from './Marca'
+import { IconeMic } from './Recorder'
 import { ultimaSubAba } from './SubAbasServicos'
 
 // ícones de traço, na cor do texto da aba (combinam com a marca, ao contrário dos emojis)
@@ -38,8 +39,8 @@ export function Layout() {
   const icone = useRef<SVGSVGElement>(null)
   const fumaca = useRef<FumacaHandle>(null)
   const { pathname, hash } = useLocation()
-  // Visão geral também abrange Gravar e Ajustes (saíram da barra); Vistoria/OS cobre as duas listas
-  const geral = pathname === '/' || pathname.startsWith('/gravar') || pathname.startsWith('/ajustes')
+  // Visão geral também abrange Ajustes (saiu da barra); Vistoria/OS cobre as duas listas
+  const geral = pathname === '/' || pathname.startsWith('/ajustes')
   const servicos = pathname.startsWith('/vistorias') || pathname.startsWith('/os')
 
   // cada tela abre no topo (sem isso herdava a rolagem da anterior); #âncora fica com a própria tela
@@ -80,6 +81,12 @@ export function Layout() {
             <IconeCalendario />
           </span>
           Calendário
+        </NavLink>
+        <NavLink to="/gravar" className="tabbar__gravar">
+          <span>
+            <IconeMic tamanho={22} />
+          </span>
+          Gravar
         </NavLink>
         <NavLink to="/apartamentos">
           <span>

@@ -105,7 +105,7 @@ select id, 'depois', '00000000-0000-0000-0000-00000000000a/' || id || '/depois/1
 from os_ordens where problema = 'TV não liga';
 
 -- 0015: fechar exige só as fotos (antes + resolvido); descrever o serviço é opcional
-update os_ordens set status = 'concluida' where problema = 'TV não liga';
+update os_ordens set status = 'concluida', teve_gasto = false where problema = 'TV não liga';
 insert into _resultado select 'fecha com foto do antes + do resolvido, sem descrever o serviço',
   (select status = 'concluida' and concluida_em is not null from os_ordens where problema = 'TV não liga');
 

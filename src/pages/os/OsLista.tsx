@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { SubAbasServicos } from '../../components/SubAbasServicos'
-import { exportarCsv, listarOS } from '../../lib/os'
+import { brl, exportarCsv, listarOS } from '../../lib/os'
 import type { OrdemServico } from '../../lib/types'
 
 const data = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—')
@@ -69,7 +69,11 @@ export function OsLista() {
           </div>
           <p>{o.problema}</p>
           <small>
-            {[o.unidade_rotulo && `🏢 ${o.unidade_rotulo}`, o.tecnico && `👤 ${o.tecnico}`].filter(Boolean).join('  ·  ')}
+            {[
+              o.unidade_rotulo && `🏢 ${o.unidade_rotulo}`,
+              o.tecnico && `👤 ${o.tecnico}`,
+              o.status === 'concluida' && o.teve_gasto != null && (o.teve_gasto ? `💰 ${brl(Number(o.gasto_total))}` : 'sem gasto'),
+            ].filter(Boolean).join('  ·  ')}
           </small>
         </div>
       </Link>
@@ -109,7 +113,7 @@ export function OsLista() {
           <input
             className="busca"
             type="search"
-            placeholder="Buscar nº, problema, funcionário, apartamento…"
+            placeholder="Buscar nº, problema, responsável, apartamento…"
             value={busca}
             onChange={(e) => setBusca(e.target.value)}
           />
@@ -125,7 +129,10 @@ export function OsLista() {
           {arquivo.length === 0 && <p className="vazio">{busca || imovel ? 'Nada encontrado.' : 'Nenhuma OS resolvida ainda.'}</p>}
           {porMes.map(([mes, os]) => (
             <div key={mes}>
-              <h3 className="painel__secao">{mes} · {os.length}</h3>
+              <h3 className="painel__secao">
+                {mes} · {os.length}
+                {os.some((o) => o.teve_gasto) && <span>gasto {brl(os.reduce((t, o) => t + Number(o.gasto_total ?? 0), 0))}</span>}
+              </h3>
               <ul className="lista">{os.map(card)}</ul>
             </div>
           ))}

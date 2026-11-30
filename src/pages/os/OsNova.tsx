@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { useEquipe } from '../../lib/equipe'
+import { meuNome } from '../../lib/api'
 import { criarOS, enviarFoto } from '../../lib/os'
 
 /**
@@ -15,6 +16,12 @@ export function OsNova() {
   const [params] = useSearchParams()
   const [unidadeId, setUnidadeId] = useState(params.get('unidade') ?? '')
   const equipe = useEquipe()
+  // quem resolve: a própria pessoa logada (ex.: Saulo) + a equipe dela
+  const [eu, setEu] = useState<string | null>(null)
+  useEffect(() => {
+    meuNome().then(setEu).catch(() => {})
+  }, [])
+  const pessoas = [...new Set([eu, ...equipe].filter((n): n is string => !!n))]
   const input = useRef<HTMLInputElement>(null)
   const [funcionario, setFuncionario] = useState('')
   const [problema, setProblema] = useState('')
@@ -79,22 +86,32 @@ export function OsNova() {
           <SeletorApartamento valor={unidadeId} onMudar={setUnidadeId} disabled={!!salvando} />
         </label>
 
-        <label>
-          Funcionário
+        <div className="os-basica__quem">
+          <label htmlFor="os-funcionario">Quem vai resolver</label>
+          {pessoas.length > 0 && (
+            <div className="chips" role="group" aria-label="Escolher quem vai resolver">
+              {pessoas.map((n) => (
+                <button
+                  key={n}
+                  type="button"
+                  className={`chip ${funcionario.trim() === n ? 'chip--on' : ''}`}
+                  aria-pressed={funcionario.trim() === n}
+                  onClick={() => setFuncionario(n)}
+                >
+                  {n === eu ? `${n} (eu)` : n}
+                </button>
+              ))}
+            </div>
+          )}
           <input
+            id="os-funcionario"
             value={funcionario}
             onChange={(e) => setFuncionario(e.target.value)}
-            list="os-funcionarios"
-            placeholder="Quem vai resolver"
+            placeholder={pessoas.length ? 'ou digite outro nome' : 'Nome de quem vai resolver'}
             maxLength={120}
             required
           />
-          <datalist id="os-funcionarios">
-            {equipe.map((n) => (
-              <option key={n} value={n} />
-            ))}
-          </datalist>
-        </label>
+        </div>
 
         <label>
           Problema

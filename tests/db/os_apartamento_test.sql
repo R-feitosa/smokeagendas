@@ -46,7 +46,7 @@ insert into _resultado select 'desvincular limpa o rótulo',
 -- fecha a OS do apto 302 (fotos antes e depois) e tenta trocar o apartamento
 insert into os_fotos (os_id, momento, caminho) select id, 'antes', user_id || '/' || id || '/antes/1.jpg' from os_ordens where problema = 'Vazamento na pia';
 insert into os_fotos (os_id, momento, caminho) select id, 'depois', user_id || '/' || id || '/depois/1.jpg' from os_ordens where problema = 'Vazamento na pia';
-update os_ordens set status = 'concluida' where problema = 'Vazamento na pia';
+update os_ordens set status = 'concluida', teve_gasto = false where problema = 'Vazamento na pia';
 do $$ begin
   update agenda.os_ordens set unidade_id = null where problema = 'Vazamento na pia';
   insert into _resultado values ('OS no Arquivo não troca de apartamento', false);

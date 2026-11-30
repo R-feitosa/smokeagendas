@@ -641,3 +641,28 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .folha__os li small { color: var(--suave); }
 .folha__os-mais { font-size: .82rem; color: var(--cor); }
 .folha__os-abrir { width: 100%; text-align: center; text-decoration: none; }
+
+/* ---------- OS: gastos ao fechar ---------- */
+.gastos { display: flex; flex-direction: column; gap: 10px; padding-top: 6px; }
+.gastos__escolha { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.gastos__escolha button { font: inherit; font-weight: 600; padding: 11px; border-radius: 12px; border: 1px solid var(--borda); background: #fff; color: var(--texto); }
+.gastos__escolha button[aria-pressed="true"] { background: var(--cor); border-color: var(--cor); color: #fff; }
+.gastos__linhas { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.gastos__linhas li { position: relative; display: grid; grid-template-columns: minmax(0, 1fr) 112px; gap: 8px; padding: 10px; padding-right: 34px; background: #fff; border: 1px solid var(--borda); border-radius: 12px; }
+.gastos__linhas label { display: flex; flex-direction: column; gap: 4px; font-size: .78rem; color: var(--suave); min-width: 0; }
+.gastos__linhas input { font: inherit; font-size: 1rem; color: var(--texto); padding: 9px 10px; border: 1px solid var(--borda); border-radius: 10px; width: 100%; min-width: 0; }
+.gastos__linhas input[aria-invalid="true"] { border-color: var(--erro); }
+.gastos__valor input { text-align: right; font-variant-numeric: tabular-nums; }
+.gastos__tirar { position: absolute; top: 6px; right: 6px; width: 26px; height: 26px; border: 0; background: none; color: var(--suave); }
+.gastos__rodape { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .92rem; }
+.gastos__rodape .os-basica__link { margin-left: 0; }
+.gastos__tabela { width: 100%; border-collapse: collapse; font-size: .92rem; font-variant-numeric: tabular-nums; }
+.gastos__tabela td, .gastos__tabela th { padding: 6px 0; border-bottom: 1px solid var(--borda); text-align: left; }
+.gastos__tabela td:last-child, .gastos__tabela th:last-child { text-align: right; white-space: nowrap; padding-left: 12px; }
+.gastos__tabela tfoot th { border-bottom: 0; }
+.painel__secao span { font-size: .72rem; font-weight: 600; letter-spacing: 0; text-transform: none; color: var(--suave); }
+.os-basica__quem { display: flex; flex-direction: column; gap: 6px; }
+.os-basica__quem > label { font-size: .85rem; color: var(--suave); }
+.os-basica__quem .chips { flex-wrap: wrap; margin: 0; padding: 0; overflow: visible; }
+.os-basica__quem .chip { padding: 9px 14px; font-size: .9rem; }
+.os-basica__quem input { font: inherit; font-size: 1rem; padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; }

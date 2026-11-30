@@ -1,4 +1,3 @@
-import { Link } from 'react-router-dom'
 import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { ComandoApartamentoResultado } from '../components/ComandoApartamentoResultado'
@@ -77,7 +76,6 @@ export function Gravar() {
 
   return (
     <section>
-      <Link to="/" className="voltar">← Visão geral</Link>
       <h2>Gravar</h2>
       <p className="sub">Um compromisso (o quê, quando e com quanta antecedência avisar) ou o status de um apartamento.</p>
 
