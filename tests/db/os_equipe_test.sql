@@ -217,6 +217,12 @@ insert into _resultado select 'gestor cancela OS aberta por técnico',
 
 reset role;
 
+insert into _resultado select 'funções de gatilho da OS sem EXECUTE para anon/authenticated',
+  (select bool_and(not has_function_privilege('anon', p.oid, 'execute')
+               and not has_function_privilege('authenticated', p.oid, 'execute'))
+   from pg_proc p join pg_namespace n on n.oid = p.pronamespace
+   where n.nspname = 'agenda' and p.prorettype = 'trigger'::regtype and p.proname like 'os\_%');
+
 -- ---------- Relatório ----------
 \echo
 select case when ok then 'PASSOU' else 'FALHOU' end as resultado, teste from _resultado;

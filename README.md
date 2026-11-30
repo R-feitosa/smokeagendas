@@ -69,12 +69,13 @@ compartilháveis têm prefixo próprio:
 
 | Recurso | Nome |
 |---|---|
-| Schema | `agenda` (tabelas `perfis`, `eventos`, `push_subscriptions`; aba Apartamentos: `predios`, `unidades`, `unidades_historico`) |
+| Schema | `agenda` (tabelas `perfis`, `eventos`, `push_subscriptions`; aba Apartamentos: `predios`, `unidades`, `unidades_historico`; Vistorias: `vistorias`; OS: `os_ordens`, `os_fotos`, `os_historico`, `os_contador`, `os_equipes`, `os_membros`, `os_checklist_modelos`) |
+| Storage (OS) | bucket privado `agenda-os-fotos` (policies `agenda_os_fotos: ler/enviar/apagar`) |
 | Edge Functions | `agenda-process-audio`, `agenda-send-reminders` |
 | Job do pg_cron | `agenda-enviar-lembretes` |
 | Vault | `agenda_cron_secret` (gerado no banco), `agenda_project_url` |
 | Secrets das funções | `AGENDA_GROQ_API_KEY` (ou `AGENDA_OPENAI_API_KEY`), `AGENDA_VAPID_PUBLIC_KEY`, `AGENDA_VAPID_PRIVATE_KEY`, `AGENDA_VAPID_SUBJECT`, `AGENDA_ALLOWED_ORIGINS` |
-| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo` (ainda não confirmadas no rf-ops: `0010_vistorias`, `0011_vistoria_temporada`; a aplicar: `0012_os`, `0013_os_equipe`) |
+| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos` (0012–0014 aplicadas em 30/11/2026) |
 
 **Único ponto compartilhado: o login.** Os usuários ficam no Authentication do rf-ops,
 mas estar lá **não dá acesso** à agenda. Só usa o app quem for habilitado:
@@ -162,10 +163,10 @@ Na lista: indicadores (em aberto, atrasadas, concluídas no mês, % no prazo, te
 | **PDF da OS** | Gerado no aparelho (jsPDF, carregado sob demanda): dados, checklist, fotos **antes × depois lado a lado**, durante, assinatura e histórico. No celular abre o compartilhar (WhatsApp/e-mail). |
 | **Histórico** | Agora com o nome de quem fez, atribuições e assinatura. |
 
-**Aplicar no rf-ops (SQL Editor), nesta ordem:**
-1. `supabase/migrations/0012_os.sql` (nome `agenda_0012_os`) — cria tabelas, bucket e policies do Storage.
-2. `supabase/migrations/0013_os_equipe_checklist_assinatura.sql` (nome `agenda_0013_os_equipe`).
-3. Criar a equipe e o gestor (a pessoa precisa estar habilitada com `agenda.habilitar_usuario`):
+**No rf-ops:** `0012_os`, `0013_os_equipe` e `0014_os_permissoes_gatilhos` já estão aplicadas (30/11/2026).
+Para um ambiente novo, rode as três nesta ordem no SQL Editor. Falta só:
+
+1. Criar a equipe e o gestor (a pessoa precisa estar habilitada com `agenda.habilitar_usuario`):
    ```sql
    select agenda.os_criar_equipe('PHILCO Fortaleza', 'gestor@empresa.com.br');
    ```
