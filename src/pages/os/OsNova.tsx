@@ -1,5 +1,6 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
+import { BotoesFoto } from '../../components/BotoesFoto'
 import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { useEquipe } from '../../lib/equipe'
 import { meuNome } from '../../lib/api'
@@ -22,7 +23,6 @@ export function OsNova() {
     meuNome().then(setEu).catch(() => {})
   }, [])
   const pessoas = [...new Set([eu, ...equipe].filter((n): n is string => !!n))]
-  const input = useRef<HTMLInputElement>(null)
   const [funcionario, setFuncionario] = useState('')
   const [problema, setProblema] = useState('')
   const [relato, setRelato] = useState('')
@@ -143,22 +143,7 @@ export function OsNova() {
               ))}
             </ul>
           )}
-          <button type="button" className="btn btn--sec btn--bloco" onClick={() => input.current?.click()} disabled={!!salvando}>
-            📷 {fotos.length ? 'Adicionar outra foto' : 'Tirar ou escolher foto'}
-          </button>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            multiple
-            hidden
-            onChange={(e) => {
-              const novas = Array.from(e.target.files ?? [])
-              if (novas.length) setFotos([...fotos, ...novas].slice(0, 10))
-              e.target.value = ''
-            }}
-          />
+          <BotoesFoto disabled={!!salvando} onArquivos={(novas) => setFotos([...fotos, ...novas].slice(0, 10))} />
         </fieldset>
 
         <label>

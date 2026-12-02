@@ -1,5 +1,6 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
+import { BotoesFoto } from '../../components/BotoesFoto'
 import { gastosProntos, PerguntaGastos, ResumoGastos, type RespostaGastos } from '../../components/OsGastos'
 import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularUnidade } from '../../lib/os'
@@ -251,7 +252,6 @@ function BlocoFotos({
   onRemover: (f: FotoOS) => void
   semMoldura?: boolean
 }) {
-  const input = useRef<HTMLInputElement>(null)
   return (
     <div className={semMoldura ? 'os-basica__bloco os-basica__bloco--solto' : 'os-basica__bloco'}>
       <strong>{titulo}</strong>
@@ -276,22 +276,7 @@ function BlocoFotos({
       )}
       {podeMexer && (
         <>
-          <button type="button" className="btn btn--sec btn--bloco" onClick={() => input.current?.click()}>
-            📷 {fotos.length ? 'Adicionar outra foto' : 'Tirar ou escolher foto'}
-          </button>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            multiple
-            hidden
-            onChange={(e) => {
-              const a = Array.from(e.target.files ?? [])
-              e.target.value = ''
-              if (a.length) onAnexar(a)
-            }}
-          />
+          <BotoesFoto onArquivos={onAnexar} />
         </>
       )}
     </div>

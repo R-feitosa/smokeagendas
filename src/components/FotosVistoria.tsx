@@ -1,4 +1,5 @@
-import { useCallback, useEffect, useRef, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { BotoesFoto } from './BotoesFoto'
 import { enviarFotoVistoria, excluirFotoVistoria, legendarFotoVistoria, listarFotosVistoria, type FotoVistoria } from '../lib/vistoriaFotos'
 
 type Props = {
@@ -11,7 +12,6 @@ type Props = {
 
 /** Registro fotográfico da vistoria: câmera direto no celular, várias de uma vez, legenda e remoção. */
 export function FotosVistoria({ vistoriaId, travada, onQuantidade, dica }: Props) {
-  const input = useRef<HTMLInputElement>(null)
   const [fotos, setFotos] = useState<FotoVistoria[] | null>(null)
   const [enviando, setEnviando] = useState<string | null>(null)
   const [erro, setErro] = useState<string | null>(null)
@@ -102,22 +102,7 @@ export function FotosVistoria({ vistoriaId, travada, onQuantidade, dica }: Props
       {erro && <p className="erro">{erro}</p>}
       {!travada && (
         <>
-          <button type="button" className="btn btn--sec btn--bloco" disabled={!!enviando} onClick={() => input.current?.click()}>
-            📷 {fotos?.length ? 'Adicionar mais fotos' : 'Tirar ou escolher fotos'}
-          </button>
-          <input
-            ref={input}
-            type="file"
-            accept="image/*"
-            capture="environment"
-            multiple
-            hidden
-            onChange={(e) => {
-              const a = Array.from(e.target.files ?? [])
-              e.target.value = ''
-              if (a.length) anexar(a)
-            }}
-          />
+          <BotoesFoto disabled={!!enviando} onArquivos={anexar} />
         </>
       )}
     </div>

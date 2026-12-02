@@ -696,3 +696,7 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .doc__fotos span { font-size: 7.5pt; color: #4b5563; }
 .doc__estado { display: flex; gap: 10mm; }
 .doc__estado li { margin-bottom: 0; }
+
+/* foto: tirar na hora ou escolher da galeria */
+.botoes-foto { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.botoes-foto .btn { padding: 12px 8px; }
