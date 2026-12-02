@@ -68,20 +68,20 @@ const GENERICAS = new Set(['casa', 'apartamento', 'apto', 'sala', 'predio', 'edi
 
 /**
  * Trechos do texto que nomeiam cada prédio/casa. Vale o nome inteiro e, como apelido:
- * prédio de locação → a 1ª palavra, se só ele a usa ("Connect");
- * casa de temporada → a última palavra, se não for genérica e só ela a usa ("Camocim", "Serra").
+ * prédio de locação → a 1ª palavra ("Connect"); outros imóveis → a última ("Camocim", "Serra").
+ * O apelido só vale se não for genérico e NENHUM outro imóvel tiver essa palavra no nome:
+ * "Feitosa" (prédios Feitosa 1/2/3 e Escritório Roneely Feitosa) e "Roneely" (escritório e
+ * residência) não valem sozinhos — senão "Feitosa vago" mudaria o escritório.
  */
 function mencoesDePredios(n: string, predios: Predio[]): { predio: Predio; ini: number; fim: number }[] {
   const nc = colapsar(n)
   const palavras = predios.map((p) => colapsar(normalizar(p.nome).trim()).split(' '))
-  const primeiras = palavras.map((w) => w[0])
-  const ultimas = palavras.map((w) => w[w.length - 1])
   const achados: { predio: Predio; ini: number; fim: number }[] = []
   predios.forEach((p, i) => {
     const formas = [palavras[i].join(' ')]
-    const apelido = p.categoria === 'temporada' ? ultimas[i] : primeiras[i]
-    const lista = p.categoria === 'temporada' ? ultimas : primeiras
-    if (!GENERICAS.has(apelido) && !/^\d+$/.test(apelido) && lista.filter((x) => x === apelido).length === 1) formas.push(apelido)
+    const apelido = p.categoria === 'temporada' ? palavras[i][palavras[i].length - 1] : palavras[i][0]
+    const usadoPorOutro = palavras.some((w, j) => j !== i && w.includes(apelido))
+    if (!GENERICAS.has(apelido) && !/^\d+$/.test(apelido) && !usadoPorOutro) formas.push(apelido)
     for (const f of formas) {
       const re = new RegExp(`\\b${f}e?\\b`, 'g')
       for (const m of nc.matchAll(re)) achados.push({ predio: p, ini: m.index!, fim: m.index! + m[0].length })

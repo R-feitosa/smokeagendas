@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * Escolha do apartamento da OS: prédios de locação agrupados (Apto/Sala) e as casas
- * de temporada num grupo à parte. Vazio = OS fora de imóvel. A lista vem da aba Apartamentos.
+ * (escritório, residência, casas) num grupo à parte. Vazio = OS fora de imóvel. A lista vem da aba Apartamentos.
  */
 export function SeletorApartamento({ valor, onMudar, disabled, obrigatorio = false }: Props) {
   const [predios, setPredios] = useState<Predio[] | null>(null)
@@ -44,7 +44,7 @@ export function SeletorApartamento({ valor, onMudar, disabled, obrigatorio = fal
           </optgroup>
         ))}
         {casas.length > 0 && (
-          <optgroup label="Casas de temporada">
+          <optgroup label="Outros imóveis">
             {casas.flatMap((p) =>
               p.unidades.map((u) => (
                 <option key={u.id} value={u.id}>

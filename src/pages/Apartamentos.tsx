@@ -154,7 +154,7 @@ export function Apartamentos() {
     }
   }
 
-  // prédios de locação no resumo e no quadro; casas de temporada numa seção à parte
+  // prédios de locação no resumo e no quadro; os outros imóveis (categoria 'temporada' no banco) numa seção à parte
   const locacao = useMemo(() => (predios ?? []).filter((p) => p.categoria !== 'temporada'), [predios])
   const temporada = useMemo(() => (predios ?? []).filter((p) => p.categoria === 'temporada'), [predios])
   const geral = useMemo(() => resumir(locacao.flatMap((p) => p.unidades)), [locacao])
@@ -175,7 +175,7 @@ export function Apartamentos() {
       <h2>Apartamentos</h2>
       <p className="sub">
         {predios?.length
-          ? `${geral.total} unidades em ${locacao.length} ${locacao.length === 1 ? 'prédio' : 'prédios'}${temporada.length ? ` · ${temporada.length} ${temporada.length === 1 ? 'casa' : 'casas'} de temporada` : ''}`
+          ? `${geral.total} unidades em ${locacao.length} ${locacao.length === 1 ? 'prédio' : 'prédios'}${temporada.length ? ` · ${temporada.length} ${temporada.length === 1 ? 'outro imóvel' : 'outros imóveis'}` : ''}`
           : 'Controle de vago e ocupado'}
       </p>
 
@@ -304,10 +304,10 @@ export function Apartamentos() {
             <section className="temporada" id="temporada" aria-labelledby="temporada-titulo">
               <header className="temporada__topo">
                 <h3 className="temporada__titulo" id="temporada-titulo">
-                  Casas de temporada
+                  Outros imóveis
                 </h3>
                 <span className="temporada__conta">
-                  {resumir(temporada.flatMap((p) => p.unidades)).ocupados} de {temporada.length} ocupadas
+                  {resumir(temporada.flatMap((p) => p.unidades)).ocupados} de {temporada.length} ocupados
                 </span>
               </header>
               <ul className="temporada__lista">
@@ -318,7 +318,7 @@ export function Apartamentos() {
                         type="button"
                         className={`temporada__casa temporada__casa--${u.status} ${mudou === u.id ? 'temporada__casa--mudou' : ''}`}
                         aria-haspopup="dialog"
-                        aria-label={`${p.nome}, casa de temporada: ${rotuloStatus(u.status).toLowerCase()}. Toque para alterar.`}
+                        aria-label={`${p.nome}: ${rotuloStatus(u.status).toLowerCase()}. Toque para abrir.`}
                         onClick={() => setAberta(u.id)}
                       >
                         <span className="temporada__nome">{p.nome}</span>

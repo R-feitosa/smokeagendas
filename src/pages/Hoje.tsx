@@ -258,9 +258,9 @@ export function Hoje() {
             <Indicador
               tom="ouro"
               icone={Icone.casa}
-              rotulo="Casas ocupadas"
+              rotulo="Outros imóveis"
               valor={imoveis ? String(imoveis.casas.ocupados) : '—'}
-              detalhe={imoveis ? `de ${imoveis.casas.total} de temporada` : undefined}
+              detalhe={imoveis ? `ocupados de ${imoveis.casas.total}` : undefined}
               para="/apartamentos#temporada"
             />
           </div>

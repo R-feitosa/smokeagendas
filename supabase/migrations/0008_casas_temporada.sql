@@ -22,7 +22,7 @@ alter table agenda.predios add constraint predios_tipo_unidade_check
   check (tipo_unidade in ('apartamento', 'sala', 'imovel'));
 
 insert into agenda.predios (nome, tipo_unidade, ordem, categoria) values
-  ('Escritório Moradas',       'imovel', 101, 'temporada'),
+  ('Escritório Roneely Feitosa', 'imovel', 101, 'temporada'),  -- era "Escritório Moradas" (renomeado na 0019)
   ('Residência Roneely',       'imovel', 102, 'temporada'),
   ('Casa da Serra',            'imovel', 103, 'temporada'),
   ('Casa Camocim',             'imovel', 104, 'temporada'),

@@ -106,7 +106,7 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
     >
       <div className="folha__corpo">
         <span className="folha__alca" aria-hidden="true" />
-        <p className="folha__predio">{predio.categoria === 'temporada' ? 'Casa de temporada' : predio.nome}</p>
+        <p className="folha__predio">{predio.categoria === 'temporada' ? 'Outros imóveis' : predio.nome}</p>
         <h3 className="folha__titulo" id="folha-titulo">
           {nomeUnidade(predio, unidade)}
         </h3>
@@ -138,7 +138,7 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
 
         {!predio.pode_alterar && (
           <p className="folha__trava" role="note">
-            Só {predio.editavel_por_nome ?? 'o responsável'} altera o status {predio.categoria === 'temporada' ? 'desta casa' : 'deste prédio'}.
+            Só {predio.editavel_por_nome ?? 'o responsável'} altera o status {predio.categoria === 'temporada' ? 'deste imóvel' : 'deste prédio'}.
           </p>
         )}
         {erro && (
@@ -188,7 +188,7 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
             <Link to="/os?ver=arquivo" className="folha__os-mais">ver todas ({ordens.length}) no Arquivo de OS</Link>
           )}
           <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
-            🔧 Abrir OS para {predio.tipo_unidade === 'imovel' ? 'esta casa' : `o ${nomeUnidade(predio, unidade)}`}
+            🔧 Abrir OS para {predio.tipo_unidade === 'imovel' ? 'este imóvel' : `o ${nomeUnidade(predio, unidade)}`}
           </Link>
           <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
             📋 Vistoria básica (fotos e estado)
