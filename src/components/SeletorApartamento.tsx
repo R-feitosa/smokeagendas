@@ -7,13 +7,15 @@ type Props = {
   valor: string
   onMudar: (unidadeId: string) => void
   disabled?: boolean
+  /** sem a opção "Sem apartamento" (ex.: vistoria precisa de um imóvel) */
+  obrigatorio?: boolean
 }
 
 /**
  * Escolha do apartamento da OS: prédios de locação agrupados (Apto/Sala) e as casas
  * de temporada num grupo à parte. Vazio = OS fora de imóvel. A lista vem da aba Apartamentos.
  */
-export function SeletorApartamento({ valor, onMudar, disabled }: Props) {
+export function SeletorApartamento({ valor, onMudar, disabled, obrigatorio = false }: Props) {
   const [predios, setPredios] = useState<Predio[] | null>(null)
   const [erro, setErro] = useState(false)
 
@@ -28,8 +30,10 @@ export function SeletorApartamento({ valor, onMudar, disabled }: Props) {
 
   return (
     <>
-      <select value={valor} onChange={(e) => onMudar(e.target.value)} disabled={disabled || !predios}>
-        <option value="">{predios ? 'Sem apartamento (outro local)' : erro ? 'Lista indisponível' : 'Carregando…'}</option>
+      <select value={valor} onChange={(e) => onMudar(e.target.value)} disabled={disabled || !predios} required={obrigatorio}>
+        <option value="" disabled={obrigatorio && !!predios}>
+          {!predios ? (erro ? 'Lista indisponível' : 'Carregando…') : obrigatorio ? 'Escolha o imóvel…' : 'Sem apartamento (outro local)'}
+        </option>
         {locacao.map((p) => (
           <optgroup key={p.id} label={p.nome}>
             {p.unidades.map((u) => (
@@ -51,7 +55,11 @@ export function SeletorApartamento({ valor, onMudar, disabled }: Props) {
           </optgroup>
         )}
       </select>
-      {erro && <small className="erro">Não foi possível carregar os apartamentos. A OS pode ser aberta sem vínculo.</small>}
+      {erro && (
+        <small className="erro">
+          Não foi possível carregar os apartamentos.{obrigatorio ? ' Confira a conexão e tente de novo.' : ' A OS pode ser aberta sem vínculo.'}
+        </small>
+      )}
     </>
   )
 }

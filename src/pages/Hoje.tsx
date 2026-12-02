@@ -129,7 +129,7 @@ export function Hoje() {
     // imóveis e nome são extras do painel: se falharem, a agenda continua
     listarPredios().then(setPredios).catch(() => setPredios(null))
     listarVistorias()
-      .then((v) => setVistoriasAbertas(v.filter((x) => x.status === 'em_andamento').length))
+      .then((v) => setVistoriasAbertas(v.filter((x) => x.status !== 'concluida').length))
       .catch(() => setVistoriasAbertas(null))
     listarOS().then(setOrdens).catch(() => setOrdens(null))
     meuNome().then(setNome).catch(() => {})

@@ -75,7 +75,7 @@ compartilháveis têm prefixo próprio:
 | Job do pg_cron | `agenda-enviar-lembretes` |
 | Vault | `agenda_cron_secret` (gerado no banco), `agenda_project_url` |
 | Secrets das funções | `AGENDA_GROQ_API_KEY` (ou `AGENDA_OPENAI_API_KEY`), `AGENDA_VAPID_PUBLIC_KEY`, `AGENDA_VAPID_PRIVATE_KEY`, `AGENDA_VAPID_SUBJECT`, `AGENDA_ALLOWED_ORIGINS` |
-| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos`, `agenda_0015_os_fechar_so_com_foto`, `agenda_0016_os_apartamento`, `agenda_0017_os_gastos` (0012–0017 aplicadas em 30/11/2026) |
+| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos`, `agenda_0015_os_fechar_so_com_foto`, `agenda_0016_os_apartamento`, `agenda_0017_os_gastos`, `agenda_0018_vistoria_fotos_basica` (0012–0017 aplicadas em 30/11/2026; 0018 em 02/12/2026) |
 
 **Único ponto compartilhado: o login.** Os usuários ficam no Authentication do rf-ops,
 mas estar lá **não dá acesso** à agenda. Só usa o app quem for habilitado:
@@ -137,6 +137,12 @@ Barra de baixo (no computador, menu lateral): Visão geral · Calendário · **G
 | **Vistoria/OS** | Seletor no topo: **Vistorias** (`/vistorias`) \| **Ordens de Serviço** (`/os`). A aba volta para a última sub-aba usada no aparelho. |
 
 `/ajustes` abre pelo botão do canto da Visão geral.
+
+## Vistorias: fotos e vistoria básica (0018)
+
+- **Fotos em qualquer vistoria:** no checklist de saída (apartamento e casa) há a seção **Registro fotográfico**; as fotos entram no PDF em páginas próprias (6 por folha, com legenda e data). Bucket privado `agenda-vistoria-fotos` (`<vistoria_id>/<arquivo>`); vistoria concluída trava as fotos.
+- **Vistoria básica (manual):** botão **+ Vistoria básica** (aba Vistoria/OS) ou **📋 Vistoria básica** na folha do apartamento. Campos: imóvel, tipo (Entrada | Saída | Rotina), data, quem acompanhou (opcional), **estado geral** (Bom | Regular | Ruim), observações e **fotos**. Pode ser aberta em imóvel vago ou ocupado. Concluir exige estado geral + ao menos 1 foto (o banco confere). Gera PDF no mesmo visual da ficha.
+- Banco: modelo `basica_v1`, status `aberta → concluida` (o checklist segue `em_andamento → concluida`, sem conflito com o que abre sozinho ao vagar). Reaplicou a 0011? Reaplique a 0018.
 
 ## Ordens de Serviço (aba Vistoria/OS → OS)
 

@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import type { VistoriaComUnidade } from '../lib/api'
 import { baixar, enviar, gerarArquivoPdf, podeEnviarArquivo, type ArquivoVistoria } from '../lib/pdfVistoria'
-import { dataBr } from '../lib/vistoria'
-import { VistoriaDocumento, unidadeNoDocumento } from './VistoriaDocumento'
+import { dataBr, ehBasica, rotuloTipo } from '../lib/vistoria'
+import { fotosParaDocumento } from '../lib/vistoriaFotos'
+import { VistoriaDocumento, unidadeNoDocumento, type FotoDoc } from './VistoriaDocumento'
 
 type Estado = { fase: 'gerando' } | { fase: 'pronto'; pdf: ArquivoVistoria } | { fase: 'erro' }
 
@@ -14,9 +15,23 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
   const ficha = useRef<HTMLDivElement>(null)
   const [estado, setEstado] = useState<Estado>({ fase: 'gerando' })
   const [aviso, setAviso] = useState<string | null>(null)
-  const nome = `Vistoria de saída - ${unidadeNoDocumento(v.predio_nome, v.numero, v.tipo_unidade)} - ${dataBr(v.data_vistoria).replace(/\//g, '-')}`
+  const tipoNome = ehBasica(v) ? rotuloTipo(v.tipo).toLowerCase() : 'saída'
+  const nome = `Vistoria de ${tipoNome} - ${unidadeNoDocumento(v.predio_nome, v.numero, v.tipo_unidade)} - ${dataBr(v.data_vistoria).replace(/\//g, '-')}`
+  // fotos embutidas na ficha; null = ainda carregando
+  const [fotos, setFotos] = useState<FotoDoc[] | null>(null)
 
   useEffect(() => {
+    let vivo = true
+    fotosParaDocumento(v.id)
+      .then((f) => vivo && setFotos(f))
+      .catch(() => vivo && setFotos([])) // sem as fotos o documento sai mesmo assim
+    return () => {
+      vivo = false
+    }
+  }, [v.id])
+
+  useEffect(() => {
+    if (fotos === null) return
     let vivo = true
     // espera a ficha ser desenhada (fora da tela) antes de fotografar as páginas
     const t = window.setTimeout(() => {
@@ -27,12 +42,12 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
           console.error('PDF da vistoria:', e)
           if (vivo) setEstado({ fase: 'erro' })
         })
-    }, 60)
+    }, 120)
     return () => {
       vivo = false
       window.clearTimeout(t)
     }
-  }, [v.id, nome])
+  }, [v.id, nome, fotos])
 
   async function aoEnviar(pdf: ArquivoVistoria) {
     setAviso(null)
@@ -92,7 +107,7 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
       )}
 
       <div ref={ficha} className="doc-fora" aria-hidden="true">
-        <VistoriaDocumento v={v} />
+        {fotos !== null && <VistoriaDocumento v={v} fotos={fotos} />}
       </div>
     </div>
   )

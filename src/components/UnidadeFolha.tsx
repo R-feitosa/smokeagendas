@@ -190,6 +190,9 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
           <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
             🔧 Abrir OS para {predio.tipo_unidade === 'imovel' ? 'esta casa' : `o ${nomeUnidade(predio, unidade)}`}
           </Link>
+          <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
+            📋 Vistoria básica (fotos e estado)
+          </Link>
         </div>
 
         <button type="button" className="folha__fechar" aria-label="Fechar" disabled={salvando !== null} onClick={fechar}>

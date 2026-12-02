@@ -8,15 +8,21 @@
  */
 
 export type Avaliacao = 'otimo' | 'bom' | 'ruim' | 'na'
+export type TipoVistoria = 'saida' | 'entrada' | 'rotina'
+export type EstadoGeral = 'bom' | 'regular' | 'ruim'
 export type RespostaItem = { avaliacao?: Avaliacao; obs?: string }
 export type RespostaOperacional = { ok?: boolean; obs?: string }
 
 export type Vistoria = {
   id: string
   unidade_id: string
-  tipo: 'saida'
+  /** checklist: sempre 'saida'; vistoria básica: entrada | saida | rotina */
+  tipo: TipoVistoria
   modelo: string
-  status: 'em_andamento' | 'concluida'
+  /** checklist: em_andamento → concluida · básica: aberta → concluida */
+  status: 'em_andamento' | 'aberta' | 'concluida'
+  /** vistoria básica: estado geral do imóvel */
+  estado_geral?: EstadoGeral | null
   locatario: string | null
   data_vistoria: string // AAAA-MM-DD
   cidade: string
@@ -290,4 +296,32 @@ export function dataBr(iso: string): string {
 export function rotuloUnidade(predio: string, numero: string, tipo: 'apartamento' | 'sala' | 'imovel'): string {
   if (tipo === 'imovel') return predio
   return `${predio} · ${tipo === 'sala' ? 'Sala' : 'Apto'} ${numero}`
+}
+
+// ---- vistoria básica (migration 0018): aberta à mão, sem checklist item a item ----
+
+export const MODELO_BASICA = 'basica_v1'
+
+export const TIPOS_VISTORIA: [TipoVistoria, string][] = [
+  ['entrada', 'Entrada'],
+  ['saida', 'Saída'],
+  ['rotina', 'Rotina'],
+]
+
+export const ESTADOS_GERAIS: [EstadoGeral, string][] = [
+  ['bom', 'Bom'],
+  ['regular', 'Regular'],
+  ['ruim', 'Ruim'],
+]
+
+export const ehBasica = (v: Pick<Vistoria, 'modelo'>) => v.modelo === MODELO_BASICA
+export const estaAberta = (v: Pick<Vistoria, 'status'>) => v.status !== 'concluida'
+export const rotuloTipo = (t: TipoVistoria) => TIPOS_VISTORIA.find(([k]) => k === t)?.[1] ?? 'Saída'
+
+/** O que falta para concluir a básica: estado geral e ao menos uma foto (o banco confere de novo). */
+export function faltandoBasica(v: Pick<Vistoria, 'estado_geral'>, fotos: number): string[] {
+  const f: string[] = []
+  if (!v.estado_geral) f.push('o estado geral do imóvel')
+  if (fotos < 1) f.push('ao menos uma foto')
+  return f
 }

@@ -28,6 +28,7 @@ for teste in tests/db/*_test.sql; do
      && psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/migrations/0015_os_fechar_so_com_foto.sql \
      && psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/migrations/0016_os_apartamento.sql \
      && psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/migrations/0017_os_gastos.sql \
+     && psql -q -v ON_ERROR_STOP=1 -d "$DB" -f supabase/migrations/0018_vistoria_fotos_basica.sql \
      && psql -q -v ON_ERROR_STOP=1 -d "$DB" -f "$teste"; then :; else falhas=$((falhas + 1)); fi
   dropdb --if-exists "$DB"
 done
