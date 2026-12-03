@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { BotoesFoto } from '../../components/BotoesFoto'
-import { SeletorApartamento } from '../../components/SeletorApartamento'
+import { escolhaParaCampos, SeletorApartamento } from '../../components/SeletorApartamento'
 import { useEquipe } from '../../lib/equipe'
 import { meuNome } from '../../lib/api'
 import { criarOS, enviarFoto } from '../../lib/os'
@@ -48,7 +48,7 @@ export function OsNova() {
     setSalvando('Abrindo a OS…')
     try {
       const os = await criarOS({
-        unidade_id: unidadeId || null,
+        ...escolhaParaCampos(unidadeId),
         tecnico: funcionario.trim() || null,
         problema: problema.trim(),
         observacoes: relato.trim() || null,
@@ -83,7 +83,7 @@ export function OsNova() {
       <form className="form os-basica" onSubmit={salvar}>
         <label>
           Apartamento
-          <SeletorApartamento valor={unidadeId} onMudar={setUnidadeId} disabled={!!salvando} />
+          <SeletorApartamento valor={unidadeId} onMudar={setUnidadeId} disabled={!!salvando} permitirPredio />
         </label>
 
         <div className="os-basica__quem">

@@ -39,8 +39,8 @@ update os_ordens set problema = 'Sem imóvel (editado)' where problema = 'Sem im
 insert into _resultado select 'editar outro campo não mexe no rótulo',
   (select unidade_rotulo = 'Casa Teste' from os_ordens where problema = 'Sem imóvel (editado)');
 
-update os_ordens set unidade_id = null where problema = 'Sem imóvel (editado)';
-insert into _resultado select 'desvincular limpa o rótulo',
+update os_ordens set unidade_id = null, predio_id = null where problema = 'Sem imóvel (editado)';
+insert into _resultado select 'desvincular (apartamento e prédio) limpa o rótulo',
   (select unidade_rotulo is null from os_ordens where problema = 'Sem imóvel (editado)');
 
 -- fecha a OS do apto 302 (fotos antes e depois) e tenta trocar o apartamento
@@ -70,6 +70,31 @@ do $$ begin
   insert into _resultado values ('unidade com OS registrada não pode ser apagada', false);
 exception when foreign_key_violation then
   insert into _resultado values ('unidade com OS registrada não pode ser apagada', true);
+end $$;
+
+-- ---------- 0020: OS do prédio todo ----------
+set role authenticated;
+select set_config('request.jwt.claim.sub', '00000000-0000-0000-0000-00000000000a', false) \g /dev/null
+insert into os_ordens (problema, predio_id) select 'Portão da garagem', id from predios where nome = 'Teste OS Renomeado';
+insert into _resultado select 'OS do prédio todo: rótulo "Prédio · prédio todo" e sem unidade',
+  (select unidade_id is null and unidade_rotulo = 'Teste OS Renomeado · prédio todo' from os_ordens where problema = 'Portão da garagem');
+insert into _resultado select 'OS de apartamento ganha o prédio preenchido pelo banco',
+  (select o.predio_id = u.predio_id from os_ordens o join unidades u on u.id = o.unidade_id where o.problema = 'Vazamento na pia');
+-- trocar de prédio todo para um apartamento: prédio e rótulo seguem a unidade
+update os_ordens set unidade_id = (select u.id from unidades u join predios p on p.id = u.predio_id where p.nome = 'Casa Teste')
+where problema = 'Portão da garagem';
+insert into _resultado select 'trocar para apartamento: prédio e rótulo acompanham',
+  (select unidade_rotulo = 'Casa Teste' and predio_id = (select id from predios where nome = 'Casa Teste') from os_ordens where problema = 'Portão da garagem');
+-- voltar para o prédio todo
+update os_ordens set unidade_id = null, predio_id = (select id from predios where nome = 'Teste OS Renomeado') where problema = 'Portão da garagem';
+insert into _resultado select 'voltar para prédio todo funciona',
+  (select unidade_id is null and unidade_rotulo = 'Teste OS Renomeado · prédio todo' from os_ordens where problema = 'Portão da garagem');
+reset role;
+do $$ begin
+  delete from agenda.predios where nome = 'Teste OS Renomeado';
+  insert into _resultado values ('prédio com OS registrada não pode ser apagado', false);
+exception when foreign_key_violation then
+  insert into _resultado values ('prédio com OS registrada não pode ser apagado', true);
 end $$;
 
 insert into _resultado select 'gatilho do rótulo sem EXECUTE para authenticated',

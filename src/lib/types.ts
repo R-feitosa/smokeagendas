@@ -123,7 +123,9 @@ export type OrdemServico = {
   tecnico_id: string | null
   /** apartamento/sala/casa (agenda.unidades); null = OS fora de imóvel */
   unidade_id: string | null
-  /** "Prédio · Apto 304", gravado pelo banco no vínculo (fica no registro) */
+  /** prédio da OS: o da unidade, ou o prédio todo quando unidade_id é nulo (0020) */
+  predio_id: string | null
+  /** "Prédio · Apto 304" | "Prédio · prédio todo", gravado pelo banco no vínculo */
   unidade_rotulo: string | null
   /** resposta ao fechar: teve gasto? (null = ainda não respondido) */
   teve_gasto: boolean | null
@@ -151,7 +153,7 @@ export type DadosOS = Pick<
   | 'cliente' | 'unidade' | 'solicitante' | 'contato' | 'tecnico' | 'tipo' | 'prioridade'
   | 'equipamento' | 'marca' | 'modelo' | 'numero_serie' | 'patrimonio' | 'problema'
   | 'diagnostico' | 'servico_executado' | 'pecas' | 'observacoes' | 'valor' | 'prazo'
-  | 'equipe_id' | 'tecnico_id' | 'categoria' | 'unidade_id'
+  | 'equipe_id' | 'tecnico_id' | 'categoria' | 'unidade_id' | 'predio_id'
 >
 
 export type FotoOS = {

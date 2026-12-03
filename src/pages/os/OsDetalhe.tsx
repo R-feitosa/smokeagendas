@@ -2,8 +2,8 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { BotoesFoto } from '../../components/BotoesFoto'
 import { gastosProntos, PerguntaGastos, ResumoGastos, type RespostaGastos } from '../../components/OsGastos'
-import { SeletorApartamento } from '../../components/SeletorApartamento'
-import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularUnidade } from '../../lib/os'
+import { escolhaParaCampos, SeletorApartamento, valorDaOS } from '../../components/SeletorApartamento'
+import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularImovel } from '../../lib/os'
 import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
 import { IconeCheck, IconeDocumento } from '../../components/Icones'
 
@@ -79,11 +79,11 @@ export function OsDetalhe() {
     }
   }
 
-  async function trocarApto(unidadeId: string) {
+  async function trocarApto(valor: string) {
     setErro(null)
     setOcupado('Salvando…')
     try {
-      setOs(await vincularUnidade(os!.id, unidadeId || null))
+      setOs(await vincularImovel(os!.id, escolhaParaCampos(valor)))
       setTrocandoApto(false)
       setHist(await listarHistorico(os!.id))
     } catch (e) {
@@ -148,7 +148,7 @@ export function OsDetalhe() {
           <dt>Apartamento</dt>
           {trocandoApto ? (
             <dd className="form">
-              <SeletorApartamento valor={os.unidade_id ?? ''} onMudar={trocarApto} disabled={!!ocupado} />
+              <SeletorApartamento valor={valorDaOS(os)} onMudar={trocarApto} disabled={!!ocupado} permitirPredio />
               <button type="button" className="os-basica__link" onClick={() => setTrocandoApto(false)}>cancelar</button>
             </dd>
           ) : (
@@ -156,7 +156,7 @@ export function OsDetalhe() {
               {os.unidade_rotulo ?? 'Sem apartamento'}
               {!travada && (
                 <button type="button" className="os-basica__link" onClick={() => setTrocandoApto(true)}>
-                  {os.unidade_id ? 'trocar' : 'vincular'}
+                  {os.unidade_id || os.predio_id ? 'trocar' : 'vincular'}
                 </button>
               )}
             </dd>

@@ -69,9 +69,12 @@ export async function mudarStatus(
   return data as OrdemServico
 }
 
-/** Troca (ou tira) o apartamento de uma OS aberta; o banco grava o rótulo. */
-export async function vincularUnidade(id: string, unidadeId: string | null): Promise<OrdemServico> {
-  const { data, error } = await supabase.from('os_ordens').update({ unidade_id: unidadeId }).eq('id', id).select('*').single()
+/** Troca o imóvel de uma OS aberta (apartamento, prédio todo ou nenhum); o banco grava o rótulo. */
+export async function vincularImovel(
+  id: string,
+  campos: { unidade_id: string | null; predio_id: string | null },
+): Promise<OrdemServico> {
+  const { data, error } = await supabase.from('os_ordens').update(campos).eq('id', id).select('*').single()
   if (error) throw erroLegivel(error, 'Não foi possível trocar o apartamento')
   return data as OrdemServico
 }
