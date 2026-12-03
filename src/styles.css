@@ -735,3 +735,18 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
   .app__conteudo { padding-bottom: calc(var(--tab-h) + var(--tab-folga) + 28px + env(safe-area-inset-bottom)); }
   .aptos__aviso { bottom: calc(var(--tab-h) + var(--tab-folga) + 12px + env(safe-area-inset-bottom)); }
 }
+
+/* compromisso: toque abre a folha de adiar/editar */
+.card__corpo--toque { cursor: pointer; border-radius: 10px; }
+.card__corpo--toque:focus-visible { outline: 2px solid var(--cor); outline-offset: 3px; }
+.card__dica { display: block; margin-top: 4px; font-size: .74rem; color: var(--cor); opacity: .75; }
+.card--feito .card__dica { display: none; }
+.evento-folha__rotulo { margin: 4px 0 8px; font-size: .78rem; font-weight: 600; letter-spacing: .06em; text-transform: uppercase; color: var(--suave); }
+.evento-folha__adiar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.evento-folha__opcao { display: flex; flex-direction: column; align-items: flex-start; gap: 2px; min-height: 64px; padding: 10px 12px; border: 1.5px solid var(--borda); border-radius: 14px; background: #fff; color: var(--texto); font: inherit; text-align: left; transition: transform .12s, border-color .15s; }
+.evento-folha__opcao strong { font-size: .98rem; }
+.evento-folha__opcao small { font-size: .74rem; color: var(--suave); }
+.evento-folha__opcao:active:not(:disabled) { transform: scale(.97); border-color: var(--cor); }
+.evento-folha__opcao:disabled { opacity: .6; }
+.evento-folha__editar { margin-top: 14px; }
+.folha .form { margin-top: 4px; }

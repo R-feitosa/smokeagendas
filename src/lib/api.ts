@@ -69,6 +69,19 @@ export async function criarEvento(r: Rascunho): Promise<void> {
   if (error) throw error
 }
 
+export type CamposEvento = Partial<Pick<Evento, 'titulo' | 'descricao' | 'inicio' | 'fim' | 'lembrar_min_antes' | 'responsavel'>>
+
+/**
+ * Edita um compromisso já salvo (corrigir o que a IA entendeu errado ou remarcar).
+ * Mudou o horário ou a antecedência: o banco rearma o aviso sozinho (agenda.rearmar_lembrete).
+ * Numa repetição, mexe só nesta ocorrência; as próximas seguem a regra da série.
+ */
+export async function editarEvento(id: string, campos: CamposEvento): Promise<Evento> {
+  const { data, error } = await supabase.from('eventos').update(campos).eq('id', id).select('*').single()
+  if (error) throw error
+  return data as Evento
+}
+
 export async function concluirEvento(id: string): Promise<void> {
   const { error } = await supabase.from('eventos').update({ status: 'concluido' }).eq('id', id)
   if (error) throw error

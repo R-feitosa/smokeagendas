@@ -339,6 +339,7 @@ export function Hoje() {
               await excluirEvento(id)
               carregar()
             }}
+            onEditado={carregar}
           />
         ))}
       </ul>

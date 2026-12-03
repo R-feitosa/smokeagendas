@@ -15,10 +15,15 @@ type Props = {
   salvando: boolean
   onSalvar: (r: Rascunho) => void
   onDescartar: () => void
+  /** textos dos botões (na edição: "Salvar alterações" / "Cancelar") */
+  rotuloSalvar?: string
+  rotuloDescartar?: string
+  /** esconde "Repetir" (na edição de um compromisso já salvo a série é tratada à parte) */
+  semRepetir?: boolean
 }
 
 /** Tela de conferência: a IA erra às vezes, então nada é salvo sem o "ok" da pessoa. */
-export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar }: Props) {
+export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotuloSalvar = 'Salvar', rotuloDescartar = 'Descartar', semRepetir = false }: Props) {
   const [titulo, setTitulo] = useState(rascunho.titulo)
   const [descricao, setDescricao] = useState(rascunho.descricao ?? '')
   const [inicio, setInicio] = useState(paraInput(rascunho.inicio))
@@ -80,6 +85,7 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar }: Pro
         </select>
       </label>
 
+      {!semRepetir && (
       <label>
         Repetir
         <select value={recorrencia ?? ''} onChange={(e) => setRecorrencia((e.target.value || null) as Recorrencia)}>
@@ -89,6 +95,7 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar }: Pro
           <option value="mensal">Todo mês</option>
         </select>
       </label>
+      )}
 
       <label>
         Detalhes
@@ -97,10 +104,10 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar }: Pro
 
       <div className="form__acoes">
         <button type="button" className="btn btn--sec" onClick={onDescartar} disabled={salvando}>
-          Descartar
+          {rotuloDescartar}
         </button>
         <button type="submit" className="btn" disabled={salvando}>
-          {salvando ? 'Salvando…' : 'Salvar'}
+          {salvando ? 'Salvando…' : rotuloSalvar}
         </button>
       </div>
     </form>
