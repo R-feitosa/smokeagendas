@@ -1,5 +1,12 @@
 {
   "skills": {
+    "brag": {
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "computedHash": "031ed3d7176bd3808b031595bd2d5b46072375b54a23a78c02e5cdc137191c90",
+      "skillPath": "skills/brag/SKILL.md",
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
+    },
     "mobile-ios-design": {
       "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
       "computedHash": "5570323b61733522a95d857151be5114391694884c50ede155bdad620e018f20",
