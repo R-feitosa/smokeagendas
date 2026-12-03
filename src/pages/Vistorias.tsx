@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { listarVistorias, semTabelasDeApartamentos, type VistoriaComUnidade } from '../lib/api'
 import { dataBr, ehBasica, ESTADOS_GERAIS, progresso, rotuloTipo, rotuloUnidade } from '../lib/vistoria'
+import { IconeMais } from '../components/Icones'
 
 /** Lista: vistorias em andamento (a fazer) e concluídas. Abre o checklist ao tocar. */
 export function Vistorias() {
@@ -67,7 +68,9 @@ export function Vistorias() {
       <SubAbasServicos atual="vistorias" />
       <div className="vist-topo">
         <h2>Vistorias</h2>
-        <Link to="/vistorias/nova" className="btn btn--peq">+ Vistoria básica</Link>
+        <Link to="/vistorias/nova" className="btn btn--peq btn--icone">
+          <IconeMais /> Vistoria básica
+        </Link>
       </div>
       <p className="sub os__datas">
         O checklist de saída abre sozinho quando um imóvel fica vago. Para registrar o estado de um imóvel a qualquer momento

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { BotoesFoto } from './BotoesFoto'
 import { enviarFotoVistoria, excluirFotoVistoria, legendarFotoVistoria, listarFotosVistoria, type FotoVistoria } from '../lib/vistoriaFotos'
+import { IconeLapis, IconeLixeira } from './Icones'
 
 type Props = {
   vistoriaId: string
@@ -73,7 +74,7 @@ export function FotosVistoria({ vistoriaId, travada, onQuantidade, dica }: Props
                       }
                     }}
                   >
-                    ✏️
+                    <IconeLapis />
                   </button>
                   <button
                     type="button"
@@ -89,7 +90,7 @@ export function FotosVistoria({ vistoriaId, travada, onQuantidade, dica }: Props
                       }
                     }}
                   >
-                    🗑
+                    <IconeLixeira />
                   </button>
                 </div>
               )}

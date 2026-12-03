@@ -1,5 +1,6 @@
 import type { Evento, Recorrencia } from '../lib/types'
 import { hora, rotuloAntecedencia } from '../lib/datas'
+import { IconeSino } from './Icones'
 
 const REPETE: Record<NonNullable<Recorrencia>, string> = {
   diaria: 'repete todo dia',
@@ -23,7 +24,7 @@ export function EventCard({ evento, onConcluir, onExcluir }: Props) {
         <strong>{evento.titulo}</strong>
         {evento.descricao && <p>{evento.descricao}</p>}
         <small>
-          🔔 {evento.lembrar_min_antes > 0 ? `${rotuloAntecedencia(evento.lembrar_min_antes)} antes` : rotuloAntecedencia(0)}
+          <IconeSino /> {evento.lembrar_min_antes > 0 ? `${rotuloAntecedencia(evento.lembrar_min_antes)} antes` : rotuloAntecedencia(0)}
           {evento.recorrencia ? ` · ${REPETE[evento.recorrencia]}` : ''}
         </small>
         {evento.prevista && <span className="selo">Prevista</span>}

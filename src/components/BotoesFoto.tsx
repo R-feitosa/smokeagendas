@@ -1,4 +1,5 @@
 import { useRef } from 'react'
+import { IconeCamera, IconeGaleria } from './Icones'
 
 type Props = {
   onArquivos: (arquivos: File[]) => void
@@ -20,11 +21,11 @@ export function BotoesFoto({ onArquivos, disabled }: Props) {
   }
   return (
     <div className="botoes-foto">
-      <button type="button" className="btn btn--sec" disabled={disabled} onClick={() => camera.current?.click()}>
-        📷 Tirar foto
+      <button type="button" className="btn btn--sec btn--icone" disabled={disabled} onClick={() => camera.current?.click()}>
+        <IconeCamera /> Tirar foto
       </button>
-      <button type="button" className="btn btn--sec" disabled={disabled} onClick={() => galeria.current?.click()}>
-        🖼️ Galeria
+      <button type="button" className="btn btn--sec btn--icone" disabled={disabled} onClick={() => galeria.current?.click()}>
+        <IconeGaleria /> Galeria
       </button>
       <input ref={camera} type="file" accept="image/*" capture="environment" hidden onChange={aoEscolher} aria-label="Tirar foto" />
       <input ref={galeria} type="file" accept="image/*" multiple hidden onChange={aoEscolher} aria-label="Escolher fotos da galeria" />

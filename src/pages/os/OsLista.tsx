@@ -3,6 +3,7 @@ import { Link, useSearchParams } from 'react-router-dom'
 import { SubAbasServicos } from '../../components/SubAbasServicos'
 import { brl, exportarCsv, listarOS } from '../../lib/os'
 import type { OrdemServico } from '../../lib/types'
+import { IconeBaixar, IconeMais, IconeMoeda, IconePessoa, IconePredio } from '../../components/Icones'
 
 const data = (iso: string | null) => (iso ? new Date(iso).toLocaleDateString('pt-BR') : '—')
 const mesAno = (iso: string) => new Date(iso).toLocaleDateString('pt-BR', { month: 'long', year: 'numeric' })
@@ -68,12 +69,22 @@ export function OsLista() {
             )}
           </div>
           <p>{o.problema}</p>
-          <small>
-            {[
-              o.unidade_rotulo && `🏢 ${o.unidade_rotulo}`,
-              o.tecnico && `👤 ${o.tecnico}`,
-              o.status === 'concluida' && o.teve_gasto != null && (o.teve_gasto ? `💰 ${brl(Number(o.gasto_total))}` : 'sem gasto'),
-            ].filter(Boolean).join('  ·  ')}
+          <small className="os-meta">
+            {o.unidade_rotulo && (
+              <span>
+                <IconePredio /> {o.unidade_rotulo}
+              </span>
+            )}
+            {o.tecnico && (
+              <span>
+                <IconePessoa /> {o.tecnico}
+              </span>
+            )}
+            {o.status === 'concluida' && o.teve_gasto != null && (
+              <span>
+                <IconeMoeda /> {o.teve_gasto ? brl(Number(o.gasto_total)) : 'sem gasto'}
+              </span>
+            )}
           </small>
         </div>
       </Link>
@@ -85,7 +96,9 @@ export function OsLista() {
       <SubAbasServicos atual="os" />
       <div className="titulo-acao">
         <h2>Ordens de Serviço</h2>
-        <Link to="/os/nova" className="btn btn--peq">+ Nova OS</Link>
+        <Link to="/os/nova" className="btn btn--peq btn--icone">
+          <IconeMais /> Nova OS
+        </Link>
       </div>
 
       <div className="chips" role="tablist">
@@ -93,7 +106,7 @@ export function OsLista() {
           Abertas{lista ? ` (${abertas.length})` : ''}
         </button>
         <button role="tab" aria-selected={ver === 'arquivo'} className={`chip ${ver === 'arquivo' ? 'chip--on' : ''}`} onClick={() => setParams({ ver: 'arquivo' })}>
-          🗄 Arquivo{lista ? ` (${(lista ?? []).filter((o) => o.status === 'concluida').length})` : ''}
+          Arquivo{lista ? ` (${(lista ?? []).filter((o) => o.status === 'concluida').length})` : ''}
         </button>
       </div>
 
@@ -102,7 +115,7 @@ export function OsLista() {
 
       {lista && ver === 'abertas' && (
         <>
-          {abertas.length === 0 && <p className="vazio">Nenhuma OS aberta. Toque em + Nova OS.</p>}
+          {abertas.length === 0 && <p className="vazio">Nenhuma OS aberta. Toque em Nova OS para registrar um problema.</p>}
           <ul className="lista">{abertas.map(card)}</ul>
         </>
       )}
@@ -138,7 +151,7 @@ export function OsLista() {
           ))}
           {arquivo.length > 0 && (
             <button className="btn btn--sec btn--bloco" onClick={() => exportarCsv(arquivo)}>
-              ⬇️ Baixar planilha do arquivo ({arquivo.length} OS)
+              <IconeBaixar /> Baixar planilha do arquivo ({arquivo.length} OS)
             </button>
           )}
         </>

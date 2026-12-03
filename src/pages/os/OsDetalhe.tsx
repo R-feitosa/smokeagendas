@@ -5,6 +5,7 @@ import { gastosProntos, PerguntaGastos, ResumoGastos, type RespostaGastos } from
 import { SeletorApartamento } from '../../components/SeletorApartamento'
 import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularUnidade } from '../../lib/os'
 import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
+import { IconeCheck, IconeDocumento } from '../../components/Icones'
 
 const dataHora = (iso: string | null) =>
   iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—'
@@ -206,11 +207,11 @@ export function OsDetalhe() {
             <PerguntaGastos valor={gastos} onMudar={setGastos} disabled={!!ocupado} />
             {ocupado && <p className="sub">{ocupado}</p>}
             <button
-              className="btn btn--ok btn--bloco"
+              className="btn btn--bloco btn--icone"
               disabled={!!ocupado || depois.length === 0 || antes.length === 0 || !gastosProntos(gastos)}
               onClick={fechar}
             >
-              ✓ Fechar OS
+              <IconeCheck /> Fechar OS
             </button>
             {antes.length === 0 && <p className="erro">Falta a foto do antes.</p>}
             {antes.length > 0 && depois.length === 0 && <p className="vazio">O botão libera depois da foto do problema resolvido.</p>}
@@ -222,8 +223,12 @@ export function OsDetalhe() {
       )}
 
       {fechada && (
-        <button className="btn btn--sec btn--bloco" disabled={gerandoPdf} onClick={pdf}>
-          {gerandoPdf ? 'Gerando PDF…' : '📄 Baixar registro em PDF'}
+        <button className="btn btn--sec btn--bloco btn--icone" disabled={gerandoPdf} onClick={pdf}>
+          {gerandoPdf ? 'Gerando PDF…' : (
+            <>
+              <IconeDocumento /> Baixar registro em PDF
+            </>
+          )}
         </button>
       )}
 

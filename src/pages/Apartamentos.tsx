@@ -15,6 +15,7 @@ import {
   type FiltroStatus,
 } from '../lib/apartamentos'
 import type { Predio, StatusUnidade, Unidade } from '../lib/types'
+import { IconeFerramenta } from '../components/Icones'
 
 const FILTROS: [FiltroStatus, string][] = [
   ['todos', 'Todos'],
@@ -48,7 +49,7 @@ export function Apartamentos() {
   const [erro, setErro] = useState<string | null>(null)
   const [filtro, setFiltro] = useState<FiltroStatus>('todos')
   const [aberta, setAberta] = useState<string | null>(null) // id da unidade com a folha aberta
-  const [osAbertas, setOsAbertas] = useState<Map<string, number>>(new Map()) // OS abertas por unidade (marca 🔧)
+  const [osAbertas, setOsAbertas] = useState<Map<string, number>>(new Map()) // OS abertas por unidade (marca de ferramenta na placa)
   const [mudou, setMudou] = useState<string | null>(null) // última unidade alterada (anima a placa)
   const [fumaca, setFumaca] = useState<string | null>(null) // unidade que acabou de vagar: "puf"
   const [aviso, setAviso] = useState<Aviso | null>(null)
@@ -408,7 +409,8 @@ function Placa({ predio, unidade, indice, mudou, fumaca, os, onAbrir }: PlacaPro
       </span>
       {os > 0 && (
         <span className="aptos__os" aria-hidden="true">
-          🔧{os > 1 ? os : ''}
+          <IconeFerramenta tamanho={12} />
+          {os > 1 ? os : ''}
         </span>
       )}
       {fumaca && <Puf fonte={botao} />}

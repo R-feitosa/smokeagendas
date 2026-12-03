@@ -4,6 +4,7 @@ import { nomeUnidade, rotuloStatus } from '../lib/apartamentos'
 import { listarOSDaUnidade } from '../lib/os'
 import { dataCurta, hora, tempoDesde } from '../lib/datas'
 import type { OrdemServico, Predio, StatusUnidade, Unidade } from '../lib/types'
+import { IconeFerramenta, IconePrancheta } from './Icones'
 
 type Props = {
   predio: Predio
@@ -187,11 +188,11 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
           {ordens && ordens.length > 4 && (
             <Link to="/os?ver=arquivo" className="folha__os-mais">ver todas ({ordens.length}) no Arquivo de OS</Link>
           )}
-          <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
-            🔧 Abrir OS para {predio.tipo_unidade === 'imovel' ? 'este imóvel' : `o ${nomeUnidade(predio, unidade)}`}
+          <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
+            <IconeFerramenta /> Abrir OS para {predio.tipo_unidade === 'imovel' ? 'este imóvel' : `o ${nomeUnidade(predio, unidade)}`}
           </Link>
-          <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec folha__os-abrir">
-            📋 Vistoria básica (fotos e estado)
+          <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
+            <IconePrancheta /> Vistoria básica (fotos e estado)
           </Link>
         </div>
 

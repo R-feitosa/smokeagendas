@@ -187,7 +187,7 @@ export function Vistoria() {
 
         <div className={`vist-basica__bloco ${tentouConcluir && nFotos < 1 ? 'vist__item--falta' : ''}`}>
           <h3>Fotos do imóvel</h3>
-          <FotosVistoria vistoriaId={v.id} travada={travada} onQuantidade={setNFotos} dica="Fotografe cada cômodo como está agora. Toque em ✏️ para dizer qual é o cômodo." />
+          <FotosVistoria vistoriaId={v.id} travada={travada} onQuantidade={setNFotos} dica="Fotografe cada cômodo como está agora. Toque no lápis para dizer qual é o cômodo." />
         </div>
 
         {!travada && (

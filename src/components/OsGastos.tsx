@@ -1,5 +1,6 @@
 import { brl, lerValor } from '../lib/os'
 import type { Gasto } from '../lib/types'
+import { IconeMais } from './Icones'
 
 /** Linha em edição: valor ainda como texto ("35,90") */
 export type LinhaGasto = { descricao: string; valor: string }
@@ -87,7 +88,7 @@ export function PerguntaGastos({ valor, onMudar, disabled }: { valor: RespostaGa
               disabled={disabled || linhas.length >= 30}
               onClick={() => onMudar({ ...valor, linhas: [...linhas, { descricao: '', valor: '' }] })}
             >
-              + outro gasto
+              <IconeMais tamanho={14} /> outro gasto
             </button>
             <span>
               Total: <strong>{brl(total)}</strong>
