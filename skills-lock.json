@@ -1,19 +1,26 @@
 {
-  "version": 2,
   "skills": {
+    "design-mobile-apps": {
+      "commit": "f47b51b1bccec1eb6394709edd0230db0c32863f",
+      "computedHash": "ef64eb13dcd896f2c264aced259581b42d67b907860f18e714ae0a6fb695aac9",
+      "skillPath": "skills/design-mobile-apps/SKILL.md",
+      "source": "designed-by-ai/skills",
+      "sourceType": "github"
+    },
     "mobile-ios-design": {
-      "source": "wshobson/agents",
       "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
-      "sourceType": "github",
+      "computedHash": "5570323b61733522a95d857151be5114391694884c50ede155bdad620e018f20",
       "skillPath": "plugins/ui-design/skills/mobile-ios-design/SKILL.md",
-      "computedHash": "5570323b61733522a95d857151be5114391694884c50ede155bdad620e018f20"
+      "source": "wshobson/agents",
+      "sourceType": "github"
     },
     "ui-taste": {
-      "source": "uizze.sh",
-      "sourceUrl": "https://uizze.sh/",
-      "sourceType": "well-known",
       "computedHash": "85da37a788dc4b5b63411e5681403d930b1077604a20497739fa05c8d21f01fc",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
       "wellKnownDigest": "sha256:f26d607ceb3f3a6fa8c98f8dbcb2b1aeb0392de1953e826bb8893d9e49983bf9"
     }
-  }
+  },
+  "version": 2
 }
