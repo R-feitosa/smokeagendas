@@ -1,12 +1,5 @@
 {
   "skills": {
-    "design-mobile-apps": {
-      "commit": "f47b51b1bccec1eb6394709edd0230db0c32863f",
-      "computedHash": "ef64eb13dcd896f2c264aced259581b42d67b907860f18e714ae0a6fb695aac9",
-      "skillPath": "skills/design-mobile-apps/SKILL.md",
-      "source": "designed-by-ai/skills",
-      "sourceType": "github"
-    },
     "mobile-ios-design": {
       "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
       "computedHash": "5570323b61733522a95d857151be5114391694884c50ede155bdad620e018f20",
