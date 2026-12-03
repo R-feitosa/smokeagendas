@@ -1,4 +1,6 @@
+import { useState } from 'react'
 import { Navigate, Route, Routes } from 'react-router-dom'
+import { AberturaObra } from './components/AberturaObra'
 import { Layout } from './components/Layout'
 import { MarcaFumegante } from './components/MarcaFumegante'
 import { useSession } from './hooks/useSession'
@@ -14,6 +16,8 @@ import { configurado, servidor } from './lib/supabase'
 
 export default function App() {
   const { session, carregando, erroEntrada } = useSession()
+  // abertura "obra" (logo se construindo) antes do login; quem já está logado entra direto
+  const [aberturaFeita, setAberturaFeita] = useState(false)
 
   if (!configurado)
     return (
@@ -29,12 +33,14 @@ export default function App() {
       </div>
     )
 
+  // conferindo a sessão (instantâneo, ou a entrada automática): só o fundo da obra, sem piscar
   if (carregando)
     return (
-      <div className="splash">
-        <MarcaFumegante />
+      <div className="obra" aria-busy="true">
+        <div className="obra__planta" aria-hidden="true" />
       </div>
     )
+  if (!session && !aberturaFeita) return <AberturaObra pronto onFim={() => setAberturaFeita(true)} />
   if (!session) return <Login erroInicial={erroEntrada} />
 
   return (
