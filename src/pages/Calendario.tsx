@@ -122,6 +122,7 @@ export function Calendario() {
             await excluirEvento(id)
             carregar()
           }}
+          onEditado={carregar}
         />
       ))}
     </ul>

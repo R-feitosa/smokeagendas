@@ -1,0 +1,26 @@
+{
+  "skills": {
+    "brag": {
+      "commit": "06379432a9243c951dfcc051153be18d2d261044",
+      "computedHash": "031ed3d7176bd3808b031595bd2d5b46072375b54a23a78c02e5cdc137191c90",
+      "skillPath": "skills/brag/SKILL.md",
+      "source": "latent-spaces/brag",
+      "sourceType": "github"
+    },
+    "mobile-ios-design": {
+      "commit": "e66c24f24d475dff3d34cc3042038b4003ced44e",
+      "computedHash": "5570323b61733522a95d857151be5114391694884c50ede155bdad620e018f20",
+      "skillPath": "plugins/ui-design/skills/mobile-ios-design/SKILL.md",
+      "source": "wshobson/agents",
+      "sourceType": "github"
+    },
+    "ui-taste": {
+      "computedHash": "85da37a788dc4b5b63411e5681403d930b1077604a20497739fa05c8d21f01fc",
+      "source": "uizze.sh",
+      "sourceType": "well-known",
+      "sourceUrl": "https://uizze.sh/",
+      "wellKnownDigest": "sha256:f26d607ceb3f3a6fa8c98f8dbcb2b1aeb0392de1953e826bb8893d9e49983bf9"
+    }
+  },
+  "version": 2
+}

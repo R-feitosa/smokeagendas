@@ -69,12 +69,13 @@ compartilháveis têm prefixo próprio:
 
 | Recurso | Nome |
 |---|---|
-| Schema | `agenda` (tabelas `perfis`, `eventos`, `push_subscriptions`; aba Apartamentos: `predios`, `unidades`, `unidades_historico`) |
+| Schema | `agenda` (tabelas `perfis`, `eventos`, `push_subscriptions`; aba Apartamentos: `predios`, `unidades`, `unidades_historico`; Vistorias: `vistorias`; OS: `os_ordens`, `os_fotos`, `os_historico`, `os_contador`, `os_equipes`, `os_membros`, `os_checklist_modelos`) |
+| Storage (OS) | bucket privado `agenda-os-fotos` (policies `agenda_os_fotos: ler/enviar/apagar`) |
 | Edge Functions | `agenda-process-audio`, `agenda-send-reminders` |
 | Job do pg_cron | `agenda-enviar-lembretes` |
 | Vault | `agenda_cron_secret` (gerado no banco), `agenda_project_url` |
 | Secrets das funções | `AGENDA_GROQ_API_KEY` (ou `AGENDA_OPENAI_API_KEY`), `AGENDA_VAPID_PUBLIC_KEY`, `AGENDA_VAPID_PRIVATE_KEY`, `AGENDA_VAPID_SUBJECT`, `AGENDA_ALLOWED_ORIGINS` |
-| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo` |
+| Histórico de migrations | `agenda_0001_init`, `agenda_0002_cron`, `agenda_0003_recorrencia_reenvio`, `agenda_0004_projecao_recorrencia`, `agenda_0005_equipe`, `agenda_0006_responsavel_no_lembrete`, `agenda_0007_apartamentos`, `agenda_0008_casas_temporada`, `agenda_0009_casas_so_saulo`, `agenda_0010_vistorias`, `agenda_0011_vistoria_temporada`, `agenda_0012_os`, `agenda_0013_os_equipe`, `agenda_0014_os_permissoes_gatilhos`, `agenda_0015_os_fechar_so_com_foto`, `agenda_0016_os_apartamento`, `agenda_0017_os_gastos`, `agenda_0018_vistoria_fotos_basica`, `agenda_0019_renomeia_escritorio`, `agenda_0020_os_predio` (0012–0017 aplicadas em 30/11/2026; 0018 e 0019 em 02/12/2026; 0020 em 03/12/2026) |
 
 **Único ponto compartilhado: o login.** Os usuários ficam no Authentication do rf-ops,
 mas estar lá **não dá acesso** à agenda. Só usa o app quem for habilitado:
@@ -122,6 +123,82 @@ delete from agenda.perfis where id = (select id from auth.users where email = 'f
 6. **Usuários** — criar em *Authentication → Users* (e-mail e senha) e **habilitar** com
    `agenda.habilitar_usuario(...)`.
 7. **Rodar**: `npm run dev` · **Publicar**: `npm run build` e suba a pasta `dist/` (Netlify/Vercel).
+
+## Navegação
+
+Barra de baixo (no computador, menu lateral): Visão geral · Calendário · **Gravar** (centro) · Apartamentos · Vistoria/OS.
+
+| Aba | O que tem |
+|---|---|
+| **Gravar** (centro da barra, `/gravar`) | Grava áudio → compromisso ou status de apartamento. |
+| **Visão geral** (`/`) | Tudo organizado em blocos: **Gravar agora**, ações rápidas (Nova OS, Vistorias, Apartamentos, Calendário), **Agenda** (hoje / próximo), **Imóveis** (vagos / casas ocupadas), **Vistorias e OS** (vistorias em andamento, OS em aberto, atrasadas, concluídas no mês) e a agenda de hoje. **Ajustes** fica no botão do canto superior. |
+| **Calendário** (`/calendario`) | Dia, Semana e Mês. |
+| **Apartamentos** (`/apartamentos`) | Quadro vago/ocupado e casas de temporada. |
+| **Vistoria/OS** | Seletor no topo: **Vistorias** (`/vistorias`) \| **Ordens de Serviço** (`/os`). A aba volta para a última sub-aba usada no aparelho. |
+
+`/ajustes` abre pelo botão do canto da Visão geral.
+
+## Outros imóveis (antes "casas de temporada")
+
+Na tela, a seção se chama **Outros imóveis** (Escritório Roneely Feitosa, Residência Roneely, Casa da Serra, Casa Camocim, Apartamento de Fortaleza). No banco continua `predios.categoria = 'temporada'` e o modelo de vistoria `temporada_v1` — só o nome na tela mudou.
+- 0019: "Escritório Moradas" → **"Escritório Roneely Feitosa"** (mesmo imóvel/id; a carga da 0008 já usa o nome novo).
+- 0020: OS do **prédio todo** (área comum). `os_ordens.predio_id`: na OS de apartamento o banco preenche com o prédio da unidade; sem unidade, a OS é do prédio inteiro (rótulo "Feitosa 1 · prédio todo"). No seletor da Nova OS cada prédio tem a opção "— prédio todo".
+- Comando de voz: apelido de uma palavra só vale se nenhum outro imóvel tiver essa palavra ("Feitosa" e "Roneely" sozinhos não acionam nada; diga o nome completo).
+
+## Vistorias: fotos e vistoria básica (0018)
+
+- **Fotos em qualquer vistoria:** no checklist de saída (apartamento e casa) há a seção **Registro fotográfico**; as fotos entram no PDF em páginas próprias (6 por folha, com legenda e data). Bucket privado `agenda-vistoria-fotos` (`<vistoria_id>/<arquivo>`); vistoria concluída trava as fotos.
+- **Vistoria básica (manual):** botão **+ Vistoria básica** (aba Vistoria/OS) ou **📋 Vistoria básica** na folha do apartamento. Campos: imóvel, tipo (Entrada | Saída | Rotina), data, quem acompanhou (opcional), **estado geral** (Bom | Regular | Ruim), observações e **fotos**. Pode ser aberta em imóvel vago ou ocupado. Concluir exige estado geral + ao menos 1 foto (o banco confere). Gera PDF no mesmo visual da ficha.
+- Banco: modelo `basica_v1`, status `aberta → concluida` (o checklist segue `em_andamento → concluida`, sem conflito com o que abre sozinho ao vagar). Reaplicou a 0011? Reaplique a 0018.
+
+## Ordens de Serviço (aba Vistoria/OS → OS)
+
+**Formato atual (básico):**
+1. **Nova OS:** Quem vai resolver (botões com o próprio Saulo e a equipe dele, ou nome digitado), Problema, **foto do antes** (obrigatória) e Relato do problema.
+2. **Fechar OS:** só com a **foto do problema resolvido** e respondendo **"Teve algum gasto?"** (Não | Sim → com o quê e quanto, vários itens; total calculado pelo banco). O botão fica travado até tudo estar preenchido (o banco também recusa).
+3. **Arquivo:** OS fechadas saem de "Abertas" e ficam no Arquivo, por mês, só para consulta (busca, PDF de cada OS e planilha).
+
+Campos no banco: Apartamento → `unidade_id` (+ `unidade_rotulo`), Funcionário → `tecnico`, Problema → `problema`, Relato → `observacoes`.
+
+**OS × Apartamento (0016):** o campo Apartamento (opcional) usa a lista da aba Apartamentos.
+- Na aba Apartamentos, a placa com OS aberta ganha a marca 🔧; tocar na unidade mostra as OS dela e o botão **Abrir OS** (já com o apartamento escolhido).
+- O banco grava o rótulo ("Prédio · Apto 302") no vínculo: renomear o prédio depois não muda o registro. Unidade com OS registrada não pode ser apagada.
+- No Arquivo há filtro por apartamento; planilha e PDF trazem a coluna/campo Apartamento.
+Equipe gestor/técnico, checklist e assinatura (0013) continuam no banco, mas não aparecem na tela básica.
+
+
+Abrir OS → anexar fotos de **antes** (e durante) → executar → fotos de **depois** → concluir.
+
+| Regra (garantida no banco, migration `0012_os.sql`) | Como |
+|---|---|
+| Número `OS-AAAA-NNNNN` sequencial por ano, gerado no servidor | `os_contador` + trigger |
+| Concluir exige ≥1 foto de antes, ≥1 de depois e o serviço executado descrito | trigger `os_validar` + check |
+| OS concluída/cancelada fica travada (sem editar, sem incluir/remover foto) | triggers + policy do Storage |
+| Reabrir só volta para "em andamento"; cancelar exige motivo e é definitivo; não há DELETE | trigger + grants |
+| Datas de abertura/início/conclusão carimbadas pelo servidor | triggers |
+| Histórico (auditoria) de abertura, status, fotos e edições — só leitura para o usuário | `os_historico` |
+| Fotos em bucket privado, caminho `<user_id>/<os_id>/<momento>/…`, URLs assinadas de 1h; reduzidas no aparelho (≤1600px JPEG) | `src/lib/os.ts`, `src/lib/imagem.ts` |
+
+Na lista: indicadores (em aberto, atrasadas, concluídas no mês, % no prazo, tempo médio), filtros, busca e **exportação CSV** (abre no Excel).
+
+### Equipe, checklist, assinatura e PDF (`0013_os_equipe_checklist_assinatura.sql`)
+
+| Recurso | Regra |
+|---|---|
+| **Equipes** (`os_equipes`, `os_membros`) | **Gestor** vê/edita todas as OS da equipe, atribui técnico, cancela e gere membros (tela *OS → 👥 Equipe*). **Técnico** vê as OS atribuídas a ele e as que abriu; removido da equipe, perde o acesso às atribuídas. Sem equipe, o uso continua individual. |
+| **Checklist por categoria** (`os_checklist_modelos`) | Escolher a categoria do equipamento carrega o checklist (OK / Não OK / N/A + observação; itens podem ser incluídos/removidos). **Concluir exige todos os itens respondidos.** Modelos iniciais são sugestões: ajuste pelo SQL Editor. |
+| **Assinatura do cliente** | Com o dedo na tela + nome de quem assinou; PNG no bucket, `assinado_em` carimbado pelo servidor; opcional; travada após concluir. |
+| **PDF da OS** | Gerado no aparelho (jsPDF, carregado sob demanda): dados, checklist, fotos **antes × depois lado a lado**, durante, assinatura e histórico. No celular abre o compartilhar (WhatsApp/e-mail). |
+| **Histórico** | Agora com o nome de quem fez, atribuições e assinatura. |
+
+**No rf-ops:** `0012_os`, `0013_os_equipe` e `0014_os_permissoes_gatilhos` já estão aplicadas (30/11/2026).
+Para um ambiente novo, rode as três nesta ordem no SQL Editor. Falta só:
+
+1. Criar a equipe e o gestor (a pessoa precisa estar habilitada com `agenda.habilitar_usuario`):
+   ```sql
+   select agenda.os_criar_equipe('PHILCO Fortaleza', 'gestor@empresa.com.br');
+   ```
+   Os técnicos o próprio gestor inclui pelo app (ou: `select agenda.os_definir_membro('<equipe_id>', 'tecnico@empresa.com.br', 'tecnico');`).
 
 ## Backend: decisões e garantias
 

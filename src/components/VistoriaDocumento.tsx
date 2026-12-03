@@ -1,6 +1,11 @@
 import type { ReactNode } from 'react'
 import type { VistoriaComUnidade } from '../lib/api'
-import { AVALIACOES, modeloDe, type Secao } from '../lib/vistoria'
+import { AVALIACOES, ehBasica, ESTADOS_GERAIS, modeloDe, rotuloTipo, type Secao } from '../lib/vistoria'
+import type { FotoVistoria } from '../lib/vistoriaFotos'
+
+/** Foto já embutida (data URL) para entrar na folha sem depender de rede/CORS na hora de gerar o PDF */
+export type FotoDoc = FotoVistoria & { dados: string }
+const FOTOS_POR_PAGINA = 6
 
 /**
  * A vistoria concluída no MESMO formato das fichas de papel da Feitosa, para imprimir
@@ -64,7 +69,30 @@ function Pagina({ rodape, numero, children }: { rodape: ReactNode; numero?: numb
   )
 }
 
-export function VistoriaDocumento({ v }: { v: VistoriaComUnidade }) {
+/** Páginas "Registro fotográfico": 6 fotos por folha, com legenda e data */
+function paginasDeFotos(fotos: FotoDoc[], rodape: string, primeiroNumero: number | undefined, num?: (n: number, t: string) => ReactNode) {
+  const grupos: FotoDoc[][] = []
+  for (let i = 0; i < fotos.length; i += FOTOS_POR_PAGINA) grupos.push(fotos.slice(i, i + FOTOS_POR_PAGINA))
+  return grupos.map((g, i) => (
+    <Pagina key={`fotos-${i}`} rodape={rodape} numero={primeiroNumero === undefined ? undefined : primeiroNumero + i}>
+      <Logo />
+      {i === 0 && (num ? num(0, 'Registro fotográfico') : <h1 className="doc__titulo">REGISTRO FOTOGRÁFICO</h1>)}
+      <ul className="doc__fotos">
+        {g.map((f) => (
+          <li key={f.id}>
+            <img src={f.dados} alt="" />
+            <span>
+              {f.legenda?.trim() || 'Foto'} · {new Date(f.criado_em).toLocaleDateString('pt-BR')}
+            </span>
+          </li>
+        ))}
+      </ul>
+    </Pagina>
+  ))
+}
+
+export function VistoriaDocumento({ v, fotos = [] }: { v: VistoriaComUnidade; fotos?: FotoDoc[] }) {
+  if (ehBasica(v)) return <DocumentoBasica v={v} fotos={fotos} />
   const modelo = modeloDe(v)
   const casa = modelo.id === 'temporada_v1'
   const unidade = unidadeNoDocumento(v.predio_nome, v.numero, v.tipo_unidade)
@@ -209,6 +237,7 @@ export function VistoriaDocumento({ v }: { v: VistoriaComUnidade }) {
           <p className="doc__declaracao">{modelo.declaracao}</p>
           {assinaturas}
         </Pagina>
+        {paginasDeFotos(fotos, rodape, n + 2)}
       </article>
     )
   }
@@ -257,6 +286,85 @@ export function VistoriaDocumento({ v }: { v: VistoriaComUnidade }) {
         <p className="doc__declaracao">{modelo.declaracao}</p>
         {assinaturas}
       </Pagina>
+      {paginasDeFotos(fotos, rodape, undefined, (_, t) => titulo(n + 4, t))}
+    </article>
+  )
+}
+
+/** Ficha da vistoria básica: cabeçalho, estado geral, observações, declaração e fotos */
+function DocumentoBasica({ v, fotos }: { v: VistoriaComUnidade; fotos: FotoDoc[] }) {
+  const unidade = unidadeNoDocumento(v.predio_nome, v.numero, v.tipo_unidade)
+  const tipo = rotuloTipo(v.tipo)
+  const rodape = `FEITOSA PARTICIPAÇÕES IMOBILIÁRIAS  |  VISTORIA DE ${tipo.toUpperCase()}  |  ${unidade}`
+  const acompanhou = v.locatario?.trim() ?? ''
+  const linhas = (v.pendencias ?? '').split('\n').map((l) => l.trim()).filter(Boolean)
+  while (linhas.length < 6) linhas.push('')
+  return (
+    <article className="doc doc--apto" aria-hidden="true">
+      <Pagina rodape={rodape} numero={1}>
+        <Logo />
+        <h1 className="doc__titulo">VISTORIA DE {tipo.toUpperCase()}</h1>
+        <p className="doc__subtitulo">Registro do estado do imóvel na data da vistoria</p>
+        <table className="doc__cab">
+          <tbody>
+            <tr>
+              <th>UNIDADE</th>
+              <td>{unidade}</td>
+              <th>DATA</th>
+              <td>{dataBarra(v.data_vistoria)}</td>
+            </tr>
+            <tr>
+              <th>TIPO DE VISTORIA</th>
+              <td>{tipo.toUpperCase()}</td>
+              <th>ACOMPANHOU</th>
+              <td>{acompanhou}</td>
+            </tr>
+            <tr>
+              <th>CIDADE</th>
+              <td>{v.cidade}</td>
+              <th>VISTORIADOR</th>
+              <td>{v.vistoriador_nome ?? ''}</td>
+            </tr>
+          </tbody>
+        </table>
+        <h2 className="doc__secao">1 ESTADO GERAL DO IMÓVEL</h2>
+        <ul className="doc__oper doc__estado">
+          {ESTADOS_GERAIS.map(([e, r]) => (
+            <li key={e}>
+              <Caixa marcada={v.estado_geral === e} />
+              <span className="doc__oper-rotulo">{r}</span>
+            </li>
+          ))}
+        </ul>
+        <h2 className="doc__secao">2 OBSERVAÇÕES</h2>
+        <div className="doc__pendencias">
+          {linhas.map((l, i) => (
+            <p key={i} className="doc__linha-escrita">
+              {l}
+            </p>
+          ))}
+        </div>
+        <h2 className="doc__secao">3 DECLARAÇÃO E ASSINATURAS</h2>
+        <p className="doc__declaracao">
+          Declaro que a presente ficha registra as condições aparentes verificadas no imóvel na data da vistoria, conforme o estado
+          geral, as observações e o registro fotográfico anexos. As assinaturas abaixo confirmam a realização da vistoria e o
+          conhecimento do conteúdo deste documento.
+        </p>
+        <div className="doc__assinaturas">
+          <div>
+            <span className="doc__traco" />
+            LOCADOR / VISTORIADOR
+          </div>
+          <div>
+            <span className="doc__traco" />
+            {acompanhou.toUpperCase() || 'ACOMPANHANTE'}
+          </div>
+        </div>
+        <p className="doc__local">
+          {cidadeBarra(v.cidade)}, {porExtenso(v.data_vistoria)}.
+        </p>
+      </Pagina>
+      {paginasDeFotos(fotos, rodape, 2)}
     </article>
   )
 }

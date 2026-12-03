@@ -1,7 +1,7 @@
 import { ordenarUnidades } from './apartamentos'
 import { supabase } from './supabase'
 import type { Evento, Predio, Rascunho, StatusUnidade, Unidade } from './types'
-import type { Vistoria } from './vistoria'
+import { MODELO_BASICA, type TipoVistoria, type Vistoria } from './vistoria'
 
 /** Envia o áudio para a Edge Function e recebe o rascunho (nada é salvo ainda). */
 export async function processarAudio(blob: Blob): Promise<Rascunho> {
@@ -67,6 +67,19 @@ export async function criarEvento(r: Rascunho): Promise<void> {
     responsavel: r.responsavel ?? null,
   })
   if (error) throw error
+}
+
+export type CamposEvento = Partial<Pick<Evento, 'titulo' | 'descricao' | 'inicio' | 'fim' | 'lembrar_min_antes' | 'responsavel'>>
+
+/**
+ * Edita um compromisso já salvo (corrigir o que a IA entendeu errado ou remarcar).
+ * Mudou o horário ou a antecedência: o banco rearma o aviso sozinho (agenda.rearmar_lembrete).
+ * Numa repetição, mexe só nesta ocorrência; as próximas seguem a regra da série.
+ */
+export async function editarEvento(id: string, campos: CamposEvento): Promise<Evento> {
+  const { data, error } = await supabase.from('eventos').update(campos).eq('id', id).select('*').single()
+  if (error) throw error
+  return data as Evento
 }
 
 export async function concluirEvento(id: string): Promise<void> {
@@ -169,7 +182,7 @@ export async function listarVistorias(): Promise<VistoriaComUnidade[]> {
   const { data, error } = await supabase.from('vistorias').select(COLUNAS_VISTORIA).order('criada_em', { ascending: false }).limit(200)
   if (error) throw error
   const todas = (data as LinhaVistoria[]).map(achatar)
-  const abertas = todas.filter((v) => v.status === 'em_andamento').reverse()
+  const abertas = todas.filter((v) => v.status !== 'concluida').reverse()
   return [...abertas, ...todas.filter((v) => v.status === 'concluida')]
 }
 
@@ -193,10 +206,19 @@ export async function iniciarVistoria(unidadeId: string): Promise<string> {
   return data.id as string
 }
 
-export type CamposVistoria = Partial<Pick<Vistoria, 'locatario' | 'data_vistoria' | 'cidade' | 'locador' | 'respostas' | 'operacional' | 'pendencias'>>
+/** Vistoria básica (0018): em qualquer imóvel, vago ou ocupado; sem o checklist item a item */
+export async function iniciarVistoriaBasica(unidadeId: string, tipo: TipoVistoria): Promise<string> {
+  const { data, error } = await supabase.from('vistorias').insert({ unidade_id: unidadeId, modelo: MODELO_BASICA, tipo }).select('id').single()
+  if (error) throw error
+  return data.id as string
+}
+
+export type CamposVistoria = Partial<
+  Pick<Vistoria, 'locatario' | 'data_vistoria' | 'cidade' | 'locador' | 'respostas' | 'operacional' | 'pendencias' | 'estado_geral' | 'tipo'>
+>
 
 export async function salvarVistoria(id: string, campos: CamposVistoria): Promise<void> {
-  const { error } = await supabase.from('vistorias').update(campos).eq('id', id).eq('status', 'em_andamento')
+  const { error } = await supabase.from('vistorias').update(campos).eq('id', id).neq('status', 'concluida')
   if (error) throw error
 }
 

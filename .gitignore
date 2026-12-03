@@ -8,3 +8,9 @@ supabase/.branches
 *.log
 .DS_Store
 *.tsbuildinfo
+
+# /brag: quadros e prévias intermediárias (regeráveis)
+brag-output/work/quadros/
+brag-output/work/stills/
+brag-output/work/*.png
+brag-output/work/audio.wav

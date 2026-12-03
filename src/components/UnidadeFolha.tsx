@@ -1,7 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import { nomeUnidade, rotuloStatus } from '../lib/apartamentos'
+import { listarOSDaUnidade } from '../lib/os'
 import { dataCurta, hora, tempoDesde } from '../lib/datas'
-import type { Predio, StatusUnidade, Unidade } from '../lib/types'
+import type { OrdemServico, Predio, StatusUnidade, Unidade } from '../lib/types'
+import { IconeFerramenta, IconePrancheta } from './Icones'
 
 type Props = {
   predio: Predio
@@ -45,6 +48,13 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
   const [saindo, setSaindo] = useState(false)
   const [salvando, setSalvando] = useState<StatusUnidade | null>(null)
   const [erro, setErro] = useState<string | null>(null)
+  const [ordens, setOrdens] = useState<OrdemServico[] | null>(null)
+
+  useEffect(() => {
+    listarOSDaUnidade(unidade.id)
+      .then(setOrdens)
+      .catch(() => setOrdens(null))
+  }, [unidade.id])
 
   // <dialog> modal: prende o foco, fecha no Esc e devolve o foco à unidade ao fechar
   useLayoutEffect(() => {
@@ -97,7 +107,7 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
     >
       <div className="folha__corpo">
         <span className="folha__alca" aria-hidden="true" />
-        <p className="folha__predio">{predio.categoria === 'temporada' ? 'Casa de temporada' : predio.nome}</p>
+        <p className="folha__predio">{predio.categoria === 'temporada' ? 'Outros imóveis' : predio.nome}</p>
         <h3 className="folha__titulo" id="folha-titulo">
           {nomeUnidade(predio, unidade)}
         </h3>
@@ -129,7 +139,7 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
 
         {!predio.pode_alterar && (
           <p className="folha__trava" role="note">
-            Só {predio.editavel_por_nome ?? 'o responsável'} altera o status {predio.categoria === 'temporada' ? 'desta casa' : 'deste prédio'}.
+            Só {predio.editavel_por_nome ?? 'o responsável'} altera o status {predio.categoria === 'temporada' ? 'deste imóvel' : 'deste prédio'}.
           </p>
         )}
         {erro && (
@@ -155,10 +165,50 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
           </button>
         )}
 
+        <div className="folha__os">
+          <div className="folha__os-topo">
+            <strong>Ordens de serviço</strong>
+            {ordens && <small>{resumoOS(ordens)}</small>}
+          </div>
+          {ordens && ordens.length > 0 && (
+            <ul>
+              {ordens.slice(0, 4).map((o) => (
+                <li key={o.id}>
+                  <Link to={`/os/${o.id}`}>
+                    <span className={`status status--${o.status === 'concluida' ? 'concluida' : 'aberta'}`}>
+                      {o.status === 'concluida' ? 'Resolvida' : 'Aberta'}
+                    </span>
+                    <span className="folha__os-texto">{o.problema}</span>
+                    <small>{new Date(o.concluida_em ?? o.aberta_em).toLocaleDateString('pt-BR')}</small>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          )}
+          {ordens && ordens.length > 4 && (
+            <Link to="/os?ver=arquivo" className="folha__os-mais">ver todas ({ordens.length}) no Arquivo de OS</Link>
+          )}
+          <Link to={`/os/nova?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
+            <IconeFerramenta /> Abrir OS para {predio.tipo_unidade === 'imovel' ? 'este imóvel' : `o ${nomeUnidade(predio, unidade)}`}
+          </Link>
+          <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
+            <IconePrancheta /> Vistoria básica (fotos e estado)
+          </Link>
+        </div>
+
         <button type="button" className="folha__fechar" aria-label="Fechar" disabled={salvando !== null} onClick={fechar}>
           ✕
         </button>
       </div>
     </dialog>
   )
+}
+
+function resumoOS(lista: OrdemServico[]): string {
+  const abertas = lista.filter((o) => o.status !== 'concluida').length
+  const resolvidas = lista.length - abertas
+  if (!lista.length) return 'nenhuma ainda'
+  return [abertas && `${abertas} ${abertas === 1 ? 'aberta' : 'abertas'}`, resolvidas && `${resolvidas} ${resolvidas === 1 ? 'resolvida' : 'resolvidas'}`]
+    .filter(Boolean)
+    .join(' · ')
 }

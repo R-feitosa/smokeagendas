@@ -1,11 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DocumentoPronto } from '../components/DocumentoPronto'
+import { FotosVistoria } from '../components/FotosVistoria'
 import { concluirVistoria, obterVistoria, salvarVistoria, type CamposVistoria, type VistoriaComUnidade } from '../lib/api'
 import {
   AVALIACOES,
   dataBr,
+  ehBasica,
+  ESTADOS_GERAIS,
+  faltandoBasica,
   modeloDe,
+  TIPOS_VISTORIA,
   progresso,
   rotuloUnidade,
   sugerirPendencias,
@@ -26,6 +31,7 @@ export function Vistoria() {
   const [gravacao, setGravacao] = useState<Gravacao>('salvo')
   const [concluindo, setConcluindo] = useState(false)
   const [tentouConcluir, setTentouConcluir] = useState(false)
+  const [nFotos, setNFotos] = useState(0)
   const pendente = useRef<CamposVistoria>({})
   const timer = useRef<number>()
 
@@ -87,9 +93,12 @@ export function Vistoria() {
     mudar({ respostas: { ...v!.respostas, [item]: { ...v!.respostas[item], obs } } })
   }
 
+  const basica = ehBasica(v)
+  const faltando = basica ? faltandoBasica(v, nFotos) : p.faltando
+
   async function concluir() {
     setTentouConcluir(true)
-    if (p.faltando.length) {
+    if (faltando.length) {
       document.querySelector('.vist-faltando')?.scrollIntoView({ behavior: 'smooth', block: 'center' })
       return
     }
@@ -102,14 +111,95 @@ export function Vistoria() {
       setV(await concluirVistoria(v!.id, campos))
       setGravacao('salvo')
       window.scrollTo({ top: 0 })
-    } catch {
+    } catch (e) {
       pendente.current = { ...campos, ...pendente.current }
       setErro(null)
       setGravacao('erro')
-      window.alert('Não foi possível concluir. Confira a conexão e tente de novo.')
+      const msg = (e as { message?: string })?.message ?? ''
+      window.alert(/^Para concluir/.test(msg) ? msg : 'Não foi possível concluir. Confira a conexão e tente de novo.')
     } finally {
       setConcluindo(false)
     }
+  }
+
+  const barraGravacao = (
+    <span className={`vist__gravacao vist__gravacao--${gravacao}`}>
+      {gravacao === 'salvo' ? 'Salvo' : gravacao === 'erro' ? 'Não salvou: confira a conexão' : 'Salvando…'}
+    </span>
+  )
+  const avisoFaltando = tentouConcluir && faltando.length > 0 && (
+    <p className="erro vist-faltando" role="alert">
+      Falta: {faltando.join(' e ')}.
+    </p>
+  )
+
+  if (basica) {
+    return (
+      <section className={`vist ${travada ? 'vist--travada' : ''}`}>
+        <Link to="/vistorias" className="vist__voltar">‹ Vistorias</Link>
+        <p className="vist__marca">Vistoria básica</p>
+        <h2 className="vist__titulo">{unidade}</h2>
+        {!travada && <p className="sub os__datas">Salva sozinha. Para concluir: estado geral e ao menos uma foto. {barraGravacao}</p>}
+
+        {travada && <DocumentoPronto v={v} />}
+
+        <div className="vist-basica__campos">
+          <div className="vist-basica__grupo">
+            <span>Tipo de vistoria</span>
+            <div className="vist-basica__opcoes" role="group" aria-label="Tipo de vistoria">
+              {TIPOS_VISTORIA.map(([t, r]) => (
+                <button key={t} type="button" aria-pressed={v.tipo === t} disabled={travada} onClick={() => mudar({ tipo: t })}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label>
+            Data
+            <input type="date" value={v.data_vistoria} disabled={travada} onChange={(e) => e.target.value && mudar({ data_vistoria: e.target.value })} />
+          </label>
+          <label>
+            Quem acompanhou <small>(opcional: locatário, proprietário…)</small>
+            <input value={v.locatario ?? ''} disabled={travada} onChange={(e) => mudar({ locatario: e.target.value || null })} maxLength={120} />
+          </label>
+          <div className={`vist-basica__grupo ${tentouConcluir && !v.estado_geral ? 'vist__item--falta' : ''}`}>
+            <span>Estado geral do imóvel</span>
+            <div className="vist-basica__opcoes vist-basica__opcoes--estado" role="group" aria-label="Estado geral do imóvel">
+              {ESTADOS_GERAIS.map(([e, r]) => (
+                <button key={e} type="button" className={e} aria-pressed={v.estado_geral === e} disabled={travada} onClick={() => mudar({ estado_geral: e })}>
+                  {r}
+                </button>
+              ))}
+            </div>
+          </div>
+          <label>
+            Observações
+            <textarea
+              rows={4}
+              value={v.pendencias ?? ''}
+              disabled={travada}
+              onChange={(e) => mudar({ pendencias: e.target.value || null })}
+              placeholder="Como estava o imóvel, avarias, o que precisa de reparo…"
+              maxLength={4000}
+            />
+          </label>
+        </div>
+
+        <div className={`vist-basica__bloco ${tentouConcluir && nFotos < 1 ? 'vist__item--falta' : ''}`}>
+          <h3>Fotos do imóvel</h3>
+          <FotosVistoria vistoriaId={v.id} travada={travada} onQuantidade={setNFotos} dica="Fotografe cada cômodo como está agora. Toque no lápis para dizer qual é o cômodo." />
+        </div>
+
+        {!travada && (
+          <div className="vist__fim">
+            {avisoFaltando}
+            <button type="button" className="btn" disabled={concluindo} onClick={concluir}>
+              {concluindo ? 'Concluindo…' : 'Concluir vistoria'}
+            </button>
+          </div>
+        )}
+      </section>
+    )
   }
 
   return (
@@ -130,9 +220,7 @@ export function Vistoria() {
           <span>
             {p.avaliados} de {p.total} itens
           </span>
-          <span className={`vist__gravacao vist__gravacao--${gravacao}`}>
-            {gravacao === 'salvo' ? 'Salvo' : gravacao === 'erro' ? 'Não salvou: confira a conexão' : 'Salvando…'}
-          </span>
+          {barraGravacao}
         </div>
       )}
 
@@ -281,6 +369,16 @@ export function Vistoria() {
       </fieldset>
 
       <fieldset className="vist__secao">
+        <legend>Registro fotográfico</legend>
+        <FotosVistoria
+          vistoriaId={v.id}
+          travada={travada}
+          onQuantidade={setNFotos}
+          dica="Fotos de como o imóvel estava (cômodos, avarias). Elas entram no documento da vistoria."
+        />
+      </fieldset>
+
+      <fieldset className="vist__secao">
         <legend>{modelo.secoes.length + 3} Declaração</legend>
         <p className="vist__declaracao">{modelo.declaracao}</p>
         <p className="sub">
@@ -291,11 +389,7 @@ export function Vistoria() {
 
       {!travada && (
         <div className="vist__fim">
-          {tentouConcluir && p.faltando.length > 0 && (
-            <p className="erro vist-faltando" role="alert">
-              Falta: {p.faltando.join(' e ')}.
-            </p>
-          )}
+          {avisoFaltando}
           <button type="button" className="btn" disabled={concluindo} onClick={concluir}>
             {concluindo ? 'Concluindo…' : 'Concluir vistoria'}
           </button>

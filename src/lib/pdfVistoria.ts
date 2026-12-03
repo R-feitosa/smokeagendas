@@ -21,7 +21,7 @@ export async function gerarArquivoPdf(ficha: HTMLElement, nome: string): Promise
     const altura = Math.min(297, (canvas.height / canvas.width) * 210)
     pdf.addImage(imagem, 'JPEG', 0, 0, 210, altura, undefined, 'FAST')
   }
-  pdf.setProperties({ title: nome, author: 'Feitosa Participações Imobiliárias', subject: 'Checklist de vistoria de saída' })
+  pdf.setProperties({ title: nome, author: 'Feitosa Participações Imobiliárias', subject: nome })
   // nome do arquivo sem acento: com acento alguns navegadores trocam o nome por "download"
   const semAcento = nome.normalize('NFD').replace(/[\u0300-\u036f]/g, '')
   const arquivo = new File([pdf.output('blob')], `${semAcento}.pdf`, { type: 'application/pdf' })

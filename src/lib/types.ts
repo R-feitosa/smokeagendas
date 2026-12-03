@@ -80,3 +80,102 @@ export type Rascunho = {
   /** de quem é (equipe); null = do dono da conta */
   responsavel?: string | null
 }
+
+// ---------------------------------------------------------------
+// Ordens de Serviço (schema agenda, migration 0004)
+// ---------------------------------------------------------------
+export type StatusOS = 'aberta' | 'em_andamento' | 'aguardando_peca' | 'concluida' | 'cancelada'
+export type TipoOS = 'corretiva' | 'preventiva' | 'instalacao' | 'garantia' | 'vistoria' | 'outro'
+export type PrioridadeOS = 'baixa' | 'media' | 'alta' | 'urgente'
+export type MomentoFoto = 'antes' | 'durante' | 'depois'
+
+export type OrdemServico = {
+  id: string
+  user_id: string
+  numero: string
+  cliente: string
+  unidade: string | null
+  solicitante: string | null
+  contato: string | null
+  tecnico: string | null
+  tipo: TipoOS
+  prioridade: PrioridadeOS
+  equipamento: string | null
+  marca: string | null
+  modelo: string | null
+  numero_serie: string | null
+  patrimonio: string | null
+  problema: string
+  diagnostico: string | null
+  servico_executado: string | null
+  pecas: string | null
+  observacoes: string | null
+  valor: number | null
+  status: StatusOS
+  prazo: string | null
+  aberta_em: string
+  iniciada_em: string | null
+  concluida_em: string | null
+  cancelada_em: string | null
+  motivo_cancelamento: string | null
+  atualizada_em: string
+  equipe_id: string | null
+  tecnico_id: string | null
+  /** apartamento/sala/casa (agenda.unidades); null = OS fora de imóvel */
+  unidade_id: string | null
+  /** prédio da OS: o da unidade, ou o prédio todo quando unidade_id é nulo (0020) */
+  predio_id: string | null
+  /** "Prédio · Apto 304" | "Prédio · prédio todo", gravado pelo banco no vínculo */
+  unidade_rotulo: string | null
+  /** resposta ao fechar: teve gasto? (null = ainda não respondido) */
+  teve_gasto: boolean | null
+  /** com o quê e quanto */
+  gastos: Gasto[]
+  /** soma dos gastos, calculada pelo banco */
+  gasto_total: number
+  categoria: string | null
+  checklist: ItemChecklist[]
+  assinatura_caminho: string | null
+  assinatura_nome: string | null
+  assinado_em: string | null
+}
+
+/** Um gasto da OS: com o quê e quanto (R$) */
+export type Gasto = { descricao: string; valor: number }
+
+export type RespostaChecklist = 'ok' | 'nao_ok' | 'na' | null
+export type ItemChecklist = { item: string; resposta: RespostaChecklist; obs?: string }
+
+
+/** Campos que a pessoa preenche (o resto o servidor carimba) */
+export type DadosOS = Pick<
+  OrdemServico,
+  | 'cliente' | 'unidade' | 'solicitante' | 'contato' | 'tecnico' | 'tipo' | 'prioridade'
+  | 'equipamento' | 'marca' | 'modelo' | 'numero_serie' | 'patrimonio' | 'problema'
+  | 'diagnostico' | 'servico_executado' | 'pecas' | 'observacoes' | 'valor' | 'prazo'
+  | 'equipe_id' | 'tecnico_id' | 'categoria' | 'unidade_id' | 'predio_id'
+>
+
+export type FotoOS = {
+  id: string
+  os_id: string
+  momento: MomentoFoto
+  caminho: string
+  legenda: string | null
+  tamanho_bytes: number | null
+  largura: number | null
+  altura: number | null
+  criado_em: string
+  /** URL assinada temporária (preenchida no app) */
+  url?: string
+}
+
+export type HistoricoOS = {
+  id: number
+  quando: string
+  acao: 'abertura' | 'status' | 'foto_incluida' | 'foto_removida' | 'edicao' | 'atribuicao' | 'assinatura' | 'assinatura_removida'
+  autor_nome: string | null
+  de: string | null
+  para: string | null
+  detalhe: string | null
+}

@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<style>
+  @font-face { font-family: 'Inter'; src: url('file:///usr/share/fonts/opentype/inter/Inter-Regular.otf'); font-weight: 400; }
+  @font-face { font-family: 'Inter'; src: url('file:///usr/share/fonts/opentype/inter/Inter-Medium.otf'); font-weight: 500; }
+  @font-face { font-family: 'Inter'; src: url('file:///usr/share/fonts/opentype/inter/Inter-SemiBold.otf'); font-weight: 600; }
+  @font-face { font-family: 'Inter'; src: url('file:///usr/share/fonts/opentype/inter/Inter-Bold.otf'); font-weight: 700; }
+  /* tokens do próprio app (src/styles.css) */
+  :root { --cor: #22357a; --cor-escura: #121b45; --cor-clara: #e6eaf6; --marca-branco: #e8e8e8; --texto: #121b2c; --suave: #5d6779; --ok: #047857; }
+  * { box-sizing: border-box; margin: 0; }
+  html, body { width: 1920px; height: 1080px; overflow: hidden; }
+  body { font-family: 'Inter', system-ui, sans-serif; background: linear-gradient(160deg, #2c4296 0%, #1d2d6e 55%, #121b45 100%); color: #fff; position: relative; }
+  .brilho { position: absolute; width: 1400px; height: 1400px; border-radius: 50%; background: radial-gradient(closest-side, rgba(120,150,255,.22), rgba(120,150,255,0)); left: 700px; top: -300px; }
+  .bloco { position: absolute; left: 150px; top: 0; width: 820px; height: 1080px; display: flex; flex-direction: column; justify-content: center; }
+  .tit { font-size: 104px; font-weight: 700; letter-spacing: -0.035em; line-height: 1.02; }
+  .sub { font-size: 44px; font-weight: 500; color: #c9d1ee; line-height: 1.25; margin-top: 28px; letter-spacing: -0.01em; }
+  .linha { display: block; will-change: transform, opacity; }
+  .fone { position: absolute; width: 457px; height: 970px; border-radius: 64px; background: #0a0e20; padding: 13px; box-shadow: 0 40px 90px -20px rgba(4,8,28,.75), 0 0 0 2px rgba(255,255,255,.07) inset; }
+  .tela { position: relative; width: 100%; height: 100%; border-radius: 52px; overflow: hidden; background: #f4f6f9; }
+  .tela img { position: absolute; left: 0; top: 0; width: 100%; height: 100%; }
+  .toque { position: absolute; width: 90px; height: 90px; margin: -45px 0 0 -45px; border-radius: 50%; background: rgba(34,53,122,.28); border: 3px solid rgba(34,53,122,.55); }
+  .balao { position: absolute; width: 640px; padding: 30px 34px; border-radius: 30px; background: #fff; color: var(--texto); box-shadow: 0 30px 70px -18px rgba(4,8,28,.6); font-size: 34px; line-height: 1.32; font-weight: 500; }
+  .balao small { display: flex; align-items: center; gap: 12px; font-size: 22px; font-weight: 600; color: var(--cor); letter-spacing: .06em; text-transform: uppercase; margin-bottom: 12px; }
+  .ponto { width: 14px; height: 14px; border-radius: 50%; background: #d23b3b; }
+  .cursor { display: inline-block; width: 3px; height: 38px; background: var(--cor); vertical-align: -6px; margin-left: 2px; }
+  .aviso { position: absolute; display: flex; align-items: center; gap: 22px; padding: 24px 32px 24px 24px; border-radius: 28px; background: #fff; color: var(--texto); box-shadow: 0 30px 70px -18px rgba(4,8,28,.6); }
+  .aviso .ic { width: 64px; height: 64px; border-radius: 18px; background: var(--cor-clara); color: var(--cor); display: grid; place-items: center; }
+  .aviso b { display: block; font-size: 30px; font-weight: 700; }
+  .aviso span { display: block; font-size: 24px; color: var(--suave); margin-top: 4px; }
+  .selo { position: absolute; padding: 20px 30px; border-radius: 24px; background: #fff; color: var(--texto); box-shadow: 0 30px 70px -18px rgba(4,8,28,.6); }
+  .selo span { display: block; font-size: 22px; font-weight: 600; color: var(--suave); letter-spacing: .04em; text-transform: uppercase; }
+  .selo b { display: block; font-size: 46px; font-weight: 700; color: var(--ok); letter-spacing: -0.02em; }
+  .fim { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; }
+  .fim img { width: 200px; height: 200px; border-radius: 46px; box-shadow: 0 30px 80px -20px rgba(4,8,28,.8); }
+  .fim .tit { margin-top: 48px; font-size: 128px; }
+  .fim .sub { margin-top: 22px; }
+  .fim .rod { position: absolute; bottom: 56px; font-size: 22px; color: rgba(201,209,238,.6); font-weight: 500; }
+</style>
+</head>
+<body>
+<div class="brilho" id="brilho"></div>
+
+<!-- textos das cenas -->
+<div class="bloco" id="t1" style="justify-content:flex-start;padding-top:330px"><div class="tit"><span class="linha">Fala.</span><span class="linha">O app agenda.</span></div></div>
+<div class="bloco" id="t2"><div class="tit"><span class="linha">Agenda por Voz</span></div><div class="sub"><span class="linha">Agenda, apartamentos, vistorias e OS.</span></div></div>
+<div class="bloco" id="t3"><div class="tit"><span class="linha">Vago ou</span><span class="linha">ocupado?</span></div><div class="sub"><span class="linha">Um toque e está atualizado.</span></div></div>
+<div class="bloco" id="t4"><div class="tit"><span class="linha">OS só fecha</span><span class="linha">com prova.</span></div><div class="sub"><span class="linha">Foto do antes, foto do resolvido</span><span class="linha">e quanto custou.</span></div></div>
+<div class="bloco" id="t5"><div class="tit"><span class="linha">Tudo</span><span class="linha">registrado.</span></div><div class="sub"><span class="linha">Busca, planilha, fotos e PDF.</span></div></div>
+
+<!-- celular principal (cenas 1–4) -->
+<div class="fone" id="fone"><div class="tela" id="tela">
+  <img id="i_gravar" src="telas/02_gravar.png"><img id="i_visao" src="telas/01_visao.png"><img id="i_aptos" src="telas/04_aptos.png"><img id="i_apto" src="telas/05_apto.png">
+  <img id="i_osnova" src="telas/07_osnova.png"><img id="i_fechar" src="telas/08_fechar.png">
+  <div class="toque" id="toque"></div>
+</div></div>
+
+<div class="balao" id="balao"><small><i class="ponto"></i>Ouvindo…</small><span id="digitado"></span><i class="cursor" id="cursor"></i></div>
+<div class="aviso" id="aviso"><div class="ic"><svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6.5 16.5V11a5.5 5.5 0 0 1 11 0v5.5l1.5 2H5zM10 20.5a2.2 2.2 0 0 0 4 0"/></svg></div><div><b>Lembrete salvo</b><span>Sex · 15:00 · aviso 30 min antes</span></div></div>
+<div class="selo" id="selo"><span>Gasto da OS</span><b>R$ 48,50</b></div>
+
+<!-- cena 5: dois celulares -->
+<div class="fone" id="foneA"><div class="tela"><img src="telas/09_arquivo.png"></div></div>
+<div class="fone" id="foneB"><div class="tela"><img src="telas/11_vistoria.png"></div></div>
+
+<!-- encerramento -->
+<div class="fim" id="fim"><img id="icone" src="../../public/icons/icon-512.png"><div class="tit"><span class="linha">Agenda por Voz</span></div><div class="sub"><span class="linha">Fale. Resolva. Registre.</span></div><div class="rod">Música: Sascha Ende, ende.app (CC BY 4.0) · dados de exemplo</div></div>
+
+<script>
+const BAT = [0.267, 0.824, 1.37, 1.904, 2.461, 3.007, 3.553, 4.098, 4.644, 5.19, 5.735, 6.281, 6.815, 7.349, 7.79, 8.22, 8.731, 9.288, 9.834, 10.379, 10.925, 11.471, 12.016, 12.562, 13.108, 13.642, 14.199, 14.733, 15.279, 15.824, 16.382, 16.927, 17.473, 18.007, 18.553, 19.098, 19.644, 20.19, 20.735, 21.281, 21.827, 22.372, 22.918, 23.464, 24.009, 24.555, 25.101, 25.646, 26.204, 26.738];
+const B = (k) => BAT[k];                         // batidas reais da faixa (cues da skill)
+const CUT = [0, B(5), B(11), B(19), B(28), B(35), 23.5];
+const cl = (x, a = 0, b = 1) => Math.min(b, Math.max(a, x));
+const prog = (t, a, d) => cl((t - a) / d);
+const out3 = (x) => 1 - Math.pow(1 - x, 3);
+const inOut = (x) => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
+const back = (x) => { const c = 1.6; return 1 + (c + 1) * Math.pow(x - 1, 3) + c * Math.pow(x - 1, 2); };
+const $ = (id) => document.getElementById(id);
+const S = (el, o) => { el.style.opacity = o.op ?? 1; el.style.transform = o.tf ?? 'none'; el.style.display = (o.op ?? 1) <= 0.001 ? 'none' : ''; };
+
+// linhas de texto: entram em sequência (30px → 0) e saem juntas antes do corte
+function textos(id, t, ini, fim, passo = 0.27) {
+  const el = $(id); const ls = el.querySelectorAll('.linha');
+  if (t < ini - 0.01 || t > fim) { el.style.display = 'none'; return; }
+  el.style.display = '';
+  const saida = out3(prog(t, fim - 0.28, 0.28));
+  ls.forEach((l, i) => {
+    const e = out3(prog(t, ini + 0.06 + i * passo, 0.42));
+    S(l, { op: e * (1 - saida), tf: `translateY(${(1 - e) * 34 - saida * 24}px)` });
+  });
+}
+// troca de tela dentro do celular: a nova entra da direita, a velha recua (navegação do app)
+const TELAS = ['i_gravar', 'i_visao', 'i_aptos', 'i_apto', 'i_osnova', 'i_fechar'];
+function telaAtiva(t) {
+  const seq = [['i_gravar', 0], ['i_visao', CUT[1]], ['i_aptos', CUT[2]], ['i_osnova', CUT[3]], ['i_fechar', B(23)]];
+  let atual = 0; seq.forEach((s, i) => { if (t >= s[1]) atual = i; });
+  TELAS.forEach((id) => { if (id !== 'i_apto') S($(id), { op: 0 }); });
+  const [idA, tA] = seq[atual]; const p = inOut(prog(t, tA, 0.38));
+  if (atual > 0 && p < 1) S($(seq[atual - 1][0]), { op: 1, tf: `translateX(${-p * 30}%)` });
+  S($(idA), { op: 1, tf: `translateX(${(1 - p) * 100}%)` });
+  $(idA).style.zIndex = 2; if (atual > 0) $(seq[atual - 1][0]).style.zIndex = 1;
+  // folha do apartamento sobe por cima do quadro
+  const saindo = t >= CUT[3] && t < CUT[3] + 0.38;
+  const f = t >= CUT[2] && t < CUT[3] ? out3(prog(t, B(15) + 0.12, 0.42)) : saindo ? 1 : 0;
+  const dx = saindo ? -inOut(prog(t, CUT[3], 0.38)) * 30 : 0;
+  S($('i_apto'), { op: f > 0 ? 1 : 0, tf: `translateX(${dx}%) translateY(${(1 - f) * 100}%)` }); $('i_apto').style.zIndex = saindo ? 1 : 3;
+}
+function toque(t) {
+  const ev = [[B(1), 195, 282.7], [B(15) - 0.1, 67.5, 545]];
+  const el = $('toque'); el.style.zIndex = 4; let vis = false;
+  for (const [a, x, y] of ev) {
+    const p = prog(t, a, 0.45);
+    if (t >= a && p < 1) { vis = true; el.style.left = (x / 390 * 100) + '%'; el.style.top = (y / 844 * 100) + '%'; S(el, { op: 1 - p, tf: `scale(${0.4 + p * 0.9})` }); }
+  }
+  if (!vis) S(el, { op: 0 });
+}
+const FRASE = 'Reunião com cliente sexta às 15h, me avisa 30 min antes';
+function render(t) {
+  $('brilho').style.transform = `translate(${Math.sin(t * 0.35) * 60}px, ${Math.cos(t * 0.3) * 40}px)`;
+  textos('t1', t, 0.0, CUT[1], 0.8);
+  textos('t2', t, CUT[1], CUT[2], 0.35);
+  textos('t3', t, CUT[2], CUT[3], 0.4);
+  textos('t4', t, CUT[3], CUT[4], 0.4);
+  textos('t5', t, CUT[4], CUT[5], 0.45);
+
+  // celular principal: entra no começo, sai antes da cena 5
+  const fone = $('fone'); const ent = out3(prog(t, 0.0, 0.6)); const sai = inOut(prog(t, CUT[4] - 0.3, 0.3));
+  fone.style.left = '1190px'; fone.style.top = '55px';
+  S(fone, { op: Math.min(ent, 1 - sai), tf: `translateY(${(1 - ent) * 80 + sai * 60}px)` });
+  if (t < CUT[4]) { telaAtiva(t); toque(t); }
+
+  // balão de transcrição (cena 1)
+  const bal = $('balao'); bal.style.left = '150px'; bal.style.top = '700px';
+  const bIn = back(prog(t, B(1) + 0.15, 0.4)), bOut = prog(t, CUT[1] - 0.25, 0.25);
+  S(bal, { op: t < B(1) + 0.15 ? 0 : Math.min(1, prog(t, B(1) + 0.15, 0.2)) * (1 - bOut), tf: `scale(${0.85 + 0.15 * bIn}) translateY(${bOut * -20}px)` });
+  const n = Math.round(FRASE.length * cl((t - (B(1) + 0.2)) / 1.0));
+  $('digitado').textContent = FRASE.slice(0, n);
+  $('cursor').style.opacity = n < FRASE.length || Math.floor(t * 3) % 2 ? 1 : 0;
+
+  // aviso "lembrete salvo" (cena 2)
+  const av = $('aviso'); av.style.left = '780px'; av.style.top = '170px';
+  const aIn = back(prog(t, B(6), 0.42)), aOut = prog(t, CUT[2] - 0.25, 0.25);
+  S(av, { op: t < B(6) ? 0 : Math.min(1, prog(t, B(6), 0.15)) * (1 - aOut), tf: `translateY(${(1 - aIn) * -40}px) scale(${0.92 + 0.08 * aIn})` });
+
+  // selo de gasto (cena 4)
+  const se = $('selo'); se.style.left = '1580px'; se.style.top = '640px';
+  const sIn = back(prog(t, B(25), 0.4)), sOut = prog(t, CUT[4] - 0.3, 0.3);
+  S(se, { op: t < B(25) ? 0 : Math.min(1, prog(t, B(25), 0.15)) * (1 - sOut), tf: `scale(${0.6 + 0.4 * sIn}) rotate(${(1 - sIn) * -6}deg)` });
+
+  // cena 5: dois celulares em sequência
+  for (const [id, x, a] of [['foneA', 1010, B(28) + 0.05], ['foneB', 1430, B(29) + 0.05]]) {
+    const el = $(id); el.style.left = x + 'px'; el.style.top = '55px';
+    const e = out3(prog(t, a, 0.5)), s = inOut(prog(t, CUT[5] - 0.3, 0.3));
+    S(el, { op: t < a || t > CUT[5] ? 0 : Math.min(e, 1 - s), tf: `translateY(${(1 - e) * 120 - s * 40}px) scale(.94)` });
+  }
+
+  // encerramento: ícone no strong beat 20,19 s
+  const fim = $('fim'); fim.style.display = t >= CUT[5] ? '' : 'none';
+  const ic = back(prog(t, B(37) - 0.05, 0.5));
+  S($('icone'), { op: cl(prog(t, B(37) - 0.05, 0.2)), tf: `scale(${0.7 + 0.3 * ic})` });
+  const ls = fim.querySelectorAll('.linha');
+  ls.forEach((l, i) => { const e = out3(prog(t, B(37) + 0.2 + i * 0.45, 0.45)); S(l, { op: e, tf: `translateY(${(1 - e) * 30}px)` }); });
+  S(fim.querySelector('.rod'), { op: cl(prog(t, B(38) + 0.3, 0.4)) * 0.9 });
+  document.body.style.filter = t > 22.7 ? `brightness(${1 - prog(t, 22.7, 0.8) * 0.85})` : 'none';
+}
+window.render = render;
+window.pronto = Promise.all([document.fonts.ready, ...[...document.images].map((i) => i.decode().catch(() => {}))]);
+</script>
+</body>
+</html>

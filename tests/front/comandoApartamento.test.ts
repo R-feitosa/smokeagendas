@@ -10,7 +10,7 @@ const NUMEROS: Record<string, number[]> = {
   'Feitosa 3': Array.from({ length: 34 }, (_, i) => i + 1),
   'Connect Office': [101, 102, 103, 104, 201, 202, 203],
 }
-const CASAS = ['Escritório Moradas', 'Residência Roneely', 'Casa da Serra', 'Casa Camocim', 'Apartamento de Fortaleza']
+const CASAS = ['Escritório Roneely Feitosa', 'Residência Roneely', 'Casa da Serra', 'Casa Camocim', 'Apartamento de Fortaleza']
 for (const c of CASAS) NUMEROS[c] = [1]
 const PREDIOS: Predio[] = Object.entries(NUMEROS).map(([nome, ns], i) => ({
   id: `p${i + 1}`,
@@ -107,7 +107,7 @@ test('casas de temporada: pelo nome, sem número', () => {
   assert.deepEqual(ler('A Casa da Serra está ocupada'), { status: 'ocupado', alvos: ['Casa da Serra:Casa da Serra'] })
   assert.deepEqual(ler('Camocim ficou livre'), { status: 'vago', alvos: ['Casa Camocim:Casa Camocim'] })
   assert.deepEqual(ler('A casa de Camocim está alugada no fim de semana'), { status: 'ocupado', alvos: ['Casa Camocim:Casa Camocim'] })
-  assert.deepEqual(ler('Escritório Moradas desocupado'), { status: 'vago', alvos: ['Escritório Moradas:Escritório Moradas'] })
+  assert.deepEqual(ler('Escritório Roneely Feitosa desocupado'), { status: 'vago', alvos: ['Escritório Roneely Feitosa:Escritório Roneely Feitosa'] })
   assert.deepEqual(ler('Residência Roneely ocupada'), { status: 'ocupado', alvos: ['Residência Roneely:Residência Roneely'] })
   assert.deepEqual(ler('O apartamento de Fortaleza está vago'), { status: 'vago', alvos: ['Apartamento de Fortaleza:Apartamento de Fortaleza'] })
 })
@@ -119,4 +119,17 @@ test('casas de temporada não confundem os prédios', () => {
   assert.deepEqual(ler('A Casa da Serra fica ocupada até o dia 10'), { status: 'ocupado', alvos: ['Casa da Serra:Casa da Serra'] })
   // "casa" sozinha não é nenhuma das casas
   assert.equal(ler('A casa está vazia'), null)
+})
+
+test('apelido de uma palavra só vale se nenhum outro imóvel usa essa palavra (0019)', () => {
+  // "Feitosa" está nos prédios Feitosa 1/2/3: não pode virar o escritório
+  assert.equal(ler('Feitosa vago'), null)
+  assert.deepEqual(ler('Apartamento 6 do Feitosa 3 vago'), { status: 'vago', alvos: ['Feitosa 3:6'] })
+  // "Roneely" está no escritório e na residência: sozinho não decide
+  assert.equal(ler('Roneely ficou vago'), null)
+  // nomes completos continuam funcionando
+  assert.deepEqual(ler('Residência Roneely ocupada'), { status: 'ocupado', alvos: ['Residência Roneely:Residência Roneely'] })
+  assert.deepEqual(ler('o Escritório Roneely Feitosa ficou vago'), { status: 'vago', alvos: ['Escritório Roneely Feitosa:Escritório Roneely Feitosa'] })
+  // apelidos exclusivos seguem valendo
+  assert.deepEqual(ler('Camocim ficou livre'), { status: 'vago', alvos: ['Casa Camocim:Casa Camocim'] })
 })

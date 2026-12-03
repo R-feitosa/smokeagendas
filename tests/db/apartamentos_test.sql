@@ -36,7 +36,7 @@ insert into _resultado select 'carga: exatamente as 8 vagas da planilha',
 insert into _resultado select 'carga: as outras 60 estão ocupadas', (select count(*) = 60 from unidades where status = 'ocupado');
 insert into _resultado select '0008: 5 casas de temporada, 1 unidade cada, todas vagas',
   (select array_agg(p.nome || ':' || u.numero || ':' || u.status order by p.ordem) from unidades u join predios p on p.id = u.predio_id where p.categoria = 'temporada')
-  = array['Escritório Moradas:1:vago', 'Residência Roneely:1:vago', 'Casa da Serra:1:vago', 'Casa Camocim:1:vago', 'Apartamento de Fortaleza:1:vago']
+  = array['Escritório Roneely Feitosa:1:vago', 'Residência Roneely:1:vago', 'Casa da Serra:1:vago', 'Casa Camocim:1:vago', 'Apartamento de Fortaleza:1:vago']
   and (select bool_and(tipo_unidade = 'imovel') from predios where categoria = 'temporada');
 insert into _resultado select 'carga: Feitosa 1 tem as unidades 1, 3 e 4 (sem a 2)',
   (select array_agg(u.numero order by u.numero::int) from unidades u join predios p on p.id = u.predio_id
