@@ -121,12 +121,15 @@ const COLUNAS_UNIDADE = 'id, predio_id, numero, status, status_desde, atualizado
 
 /** Prédios (na ordem cadastrada) com as unidades em ordem de porta. Dados do escritório: todos os habilitados veem o mesmo. */
 export async function listarPredios(): Promise<Predio[]> {
-  const [predios, unidades, sessao] = await Promise.all([
+  const [predios, unidades, sessao, grupo] = await Promise.all([
     supabase.from('predios').select('id, nome, tipo_unidade, categoria, ordem, editavel_por, editavel_por_nome').order('ordem').order('nome'),
     supabase.from('unidades').select(COLUNAS_UNIDADE),
     supabase.auth.getSession(),
+    // logins que dividem a agenda comigo (0022); se falhar, vale só o meu
+    supabase.rpc('meu_grupo'),
   ])
   const eu = sessao.data.session?.user.id
+  const meus = new Set<string>([...(eu ? [eu] : []), ...((grupo.data as string[] | null) ?? [])])
   if (predios.error) throw predios.error
   if (unidades.error) throw unidades.error
 
@@ -136,7 +139,7 @@ export async function listarPredios(): Promise<Predio[]> {
   // a trava de verdade é a policy do banco (0009); isto só evita oferecer o que vai ser recusado
   return (predios.data as Linha[]).map(({ editavel_por, ...p }) => ({
     ...p,
-    pode_alterar: !editavel_por || editavel_por === eu,
+    pode_alterar: !editavel_por || meus.has(editavel_por),
     unidades: ordenarUnidades(porPredio.get(p.id) ?? []),
   }))
 }
