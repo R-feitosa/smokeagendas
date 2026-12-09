@@ -70,6 +70,20 @@ export async function listarProximosAuditorio(limite = 50): Promise<Evento[]> {
   return data as Evento[]
 }
 
+/** Eventos do auditório que começam entre `de` e `ate` (para checar choque de horário) */
+export async function listarAuditorioEntre(de: Date, ate: Date): Promise<Evento[]> {
+  const { data, error } = await supabase
+    .from('eventos')
+    .select('*')
+    .eq('tipo', 'auditorio')
+    .eq('status', 'pendente')
+    .gte('inicio', de.toISOString())
+    .lt('inicio', ate.toISOString())
+    .order('inicio')
+  if (error) throw error
+  return data as Evento[]
+}
+
 export async function criarEvento(r: Rascunho): Promise<void> {
   const { error } = await supabase.from('eventos').insert({
     titulo: r.titulo,

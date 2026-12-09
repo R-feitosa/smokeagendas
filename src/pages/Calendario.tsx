@@ -3,7 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { EventCard } from '../components/EventCard'
 import { FiltroDono } from '../components/FiltroDono'
 import { FiltroTipo, useFiltroTipo } from '../components/FiltroTipo'
-import { aplicarFiltroTipo } from '../lib/auditorio'
+import { aplicarFiltroTipo, idsEmConflito } from '../lib/auditorio'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { concluirEvento, excluirEvento, listarEventos, listarPrevistas } from '../lib/api'
 import {
@@ -97,6 +97,8 @@ export function Calendario() {
   }, [carregar])
 
   const visiveis = useMemo(() => aplicarFiltroTipo(aplicar(eventos), filtroTipo), [eventos, filtro, filtroTipo]) // eslint-disable-line react-hooks/exhaustive-deps
+  // choque olha todos os eventos do auditório carregados, não só os do filtro
+  const emChoque = useMemo(() => idsEmConflito(eventos), [eventos])
   const porDia = useMemo(() => {
     const mapa = new Map<string, Evento[]>()
     for (const e of visiveis) {
@@ -131,6 +133,7 @@ export function Calendario() {
         <EventCard
           key={e.id}
           evento={e}
+          emConflito={emChoque.has(e.id)}
           onConcluir={async (id) => {
             await concluirEvento(id)
             carregar()
@@ -150,7 +153,7 @@ export function Calendario() {
     evs.length > 0 && (
       <span className="cal__pontos" aria-hidden="true">
         {evs.slice(0, 3).map((e) => (
-          <i key={e.id} className={[e.prevista && 'prev', e.tipo === 'auditorio' && 'aud'].filter(Boolean).join(' ') || undefined} />
+          <i key={e.id} className={[e.prevista && 'prev', e.tipo === 'auditorio' && 'aud', emChoque.has(e.id) && 'choque'].filter(Boolean).join(' ') || undefined} />
         ))}
         {evs.length > 3 && <b>+</b>}
       </span>

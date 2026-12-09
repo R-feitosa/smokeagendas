@@ -3,6 +3,7 @@ import type { Evento, Recorrencia } from '../lib/types'
 import { hora, rotuloAntecedencia } from '../lib/datas'
 import { IconeSino } from './Icones'
 import { EditarEvento } from './EditarEvento'
+import { duracaoMin, faixaHorario, rotuloDuracao } from '../lib/auditorio'
 
 const REPETE: Record<NonNullable<Recorrencia>, string> = {
   diaria: 'repete todo dia',
@@ -16,15 +17,18 @@ type Props = {
   onExcluir: (id: string) => void
   /** depois de adiar/editar (toque no compromisso): recarregar a lista */
   onEditado?: () => void
+  /** evento do auditório que bate com outro no mesmo horário */
+  emConflito?: boolean
 }
 
-export function EventCard({ evento, onConcluir, onExcluir, onEditado }: Props) {
+export function EventCard({ evento, onConcluir, onExcluir, onEditado, emConflito = false }: Props) {
+  const auditorio = evento.tipo === 'auditorio'
   const feito = evento.status === 'concluido'
   const [aberto, setAberto] = useState(false)
   // repetição só prevista (ainda não gravada) não tem o que editar
   const editavel = !!onEditado && !evento.prevista && !feito
   return (
-    <li className={`card ${feito ? 'card--feito' : ''} ${evento.prevista ? 'card--prevista' : ''} ${evento.tipo === 'auditorio' ? 'card--auditorio' : ''}`}>
+    <li className={`card ${feito ? 'card--feito' : ''} ${evento.prevista ? 'card--prevista' : ''} ${auditorio ? 'card--auditorio' : ''} ${auditorio && emConflito && !feito ? 'card--choque' : ''}`}>
       <div className="card__hora">{hora(evento.inicio)}</div>
       <div
         className={`card__corpo ${editavel ? 'card__corpo--toque' : ''}`}
@@ -41,10 +45,17 @@ export function EventCard({ evento, onConcluir, onExcluir, onEditado }: Props) {
           },
         })}
       >
-        {evento.tipo === 'auditorio' && <span className="selo selo--auditorio">Auditório</span>}
+        {auditorio && <span className="selo selo--auditorio">Auditório</span>}
+        {auditorio && emConflito && !feito && <span className="selo selo--choque">⚠ Choque de horário</span>}
         {evento.responsavel && <span className="selo selo--pessoa">{evento.responsavel}</span>}
         <strong>{evento.titulo}</strong>
         {evento.descricao && <p>{evento.descricao}</p>}
+        {auditorio && (
+          <small className="card__faixa">
+            {faixaHorario(evento)} · {rotuloDuracao(duracaoMin(evento))}
+            {!evento.fim && ' (padrão)'}
+          </small>
+        )}
         <small>
           <IconeSino /> {evento.lembrar_min_antes > 0 ? `${rotuloAntecedencia(evento.lembrar_min_antes)} antes` : rotuloAntecedencia(0)}
           {evento.recorrencia ? ` · ${REPETE[evento.recorrencia]}` : ''}

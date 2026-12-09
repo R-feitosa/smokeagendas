@@ -6,7 +6,7 @@ import { IconeMic } from '../components/Recorder'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { useAcaoNotificacao } from '../hooks/useAcaoNotificacao'
 import { concluirEvento, excluirEvento, listarEventos, listarPredios, listarProximosAuditorio, listarVistorias, meuNome } from '../lib/api'
-import { dataDoEvento, quandoFalta, resumoAuditorio } from '../lib/auditorio'
+import { conflitos, idsEmConflito, dataDoEvento, faixaHorario, quandoFalta, resumoAuditorio } from '../lib/auditorio'
 import { brl, calcularIndicadores, listarOS } from '../lib/os'
 import { resumir } from '../lib/apartamentos'
 import { dataPorExtenso, hora, inicioDoDia, somarDias } from '../lib/datas'
@@ -178,7 +178,12 @@ export function Hoje() {
   const proximo = pendentes.find((e) => new Date(e.inicio) >= agora)
   const atrasados = pendentes.filter((e) => new Date(e.inicio) < agora).length
 
-  const aud = useMemo(() => (auditorio ? resumoAuditorio(auditorio, agora) : null), [auditorio, agora])
+  const emChoqueHoje = useMemo(() => idsEmConflito(eventos), [eventos])
+  const aud = useMemo(() => {
+    if (!auditorio) return null
+    const r = resumoAuditorio(auditorio, agora)
+    return { ...r, choques: r.proximo ? conflitos(r.proximo, auditorio) : [] }
+  }, [auditorio, agora])
 
   const os = useMemo(() => (ordens ? calcularIndicadores(ordens, agora) : null), [ordens, agora])
 
@@ -274,9 +279,14 @@ export function Hoje() {
                 </span>
                 <strong className="auditorio-card__titulo">{aud.proximo.titulo}</strong>
                 <span className="painel__detalhe">
-                  {dataDoEvento(aud.proximo.inicio)}
+                  {dataDoEvento(aud.proximo.inicio).replace(/ às .*/, '')}, {faixaHorario(aud.proximo)}
                   {aud.total > 1 && ` · ${aud.total} eventos agendados`}
                 </span>
+                {aud.choques.length > 0 && (
+                  <span className="auditorio-card__choque">
+                    ⚠ Choque de horário com “{aud.choques[0].titulo}”{aud.choques.length > 1 ? ` e mais ${aud.choques.length - 1}` : ''}
+                  </span>
+                )}
               </span>
             </Link>
           ) : (
@@ -380,6 +390,7 @@ export function Hoje() {
           <EventCard
             key={e.id}
             evento={e}
+            emConflito={emChoqueHoje.has(e.id)}
             onConcluir={async (id) => {
               await concluirEvento(id)
               carregar()

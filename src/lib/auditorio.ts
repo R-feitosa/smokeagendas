@@ -53,3 +53,71 @@ export function aplicarFiltroTipo(evs: Evento[], filtro: FiltroTipo): Evento[] {
   if (filtro === 'todos') return evs
   return evs.filter((e) => (filtro === 'auditorio' ? e.tipo === 'auditorio' : e.tipo !== 'auditorio'))
 }
+
+// ---- duração e choque de horário ----
+
+/** Evento do auditório sem término informado ocupa 2 horas */
+export const DURACAO_PADRAO_MIN = 120
+export const DURACOES_MIN = [30, 60, 90, 120, 180, 240, 360, 480]
+
+type Janela = { id?: string; inicio: string; fim: string | null }
+
+const MIN = 60_000
+
+/** Término efetivo: o informado ou início + duração padrão */
+export function fimEfetivo(e: Janela): Date {
+  return e.fim ? new Date(e.fim) : new Date(new Date(e.inicio).getTime() + DURACAO_PADRAO_MIN * MIN)
+}
+
+/** Duração em minutos (padrão quando não há término) */
+export function duracaoMin(e: Janela): number {
+  return Math.max(1, Math.round((fimEfetivo(e).getTime() - new Date(e.inicio).getTime()) / MIN))
+}
+
+/** Fim a partir do início + duração, em ISO */
+export function fimPorDuracao(inicioIso: string, minutos: number): string {
+  return new Date(new Date(inicioIso).getTime() + minutos * MIN).toISOString()
+}
+
+/** Dois intervalos [início, fim) se sobrepõem? Encostar (um acaba 21:00, outro começa 21:00) não é choque. */
+export function sobrepoe(a: Janela, b: Janela): boolean {
+  return new Date(a.inicio) < fimEfetivo(b) && new Date(b.inicio) < fimEfetivo(a)
+}
+
+/** Eventos do auditório que batem com o horário dado (ignora o próprio, cancelados e concluídos) */
+export function conflitos(alvo: Janela, eventos: Evento[]): Evento[] {
+  return eventos
+    .filter((e) => e.tipo === 'auditorio' && e.status === 'pendente' && e.id !== alvo.id && sobrepoe(alvo, e))
+    .sort((a, b) => a.inicio.localeCompare(b.inicio))
+}
+
+/** Ids de todos os eventos do auditório que estão em choque com algum outro */
+export function idsEmConflito(eventos: Evento[]): Set<string> {
+  const aud = eventos.filter((e) => e.tipo === 'auditorio' && e.status === 'pendente')
+  const ids = new Set<string>()
+  for (let i = 0; i < aud.length; i++)
+    for (let j = i + 1; j < aud.length; j++)
+      if (sobrepoe(aud[i], aud[j])) {
+        ids.add(aud[i].id)
+        ids.add(aud[j].id)
+      }
+  return ids
+}
+
+const hhmm = (d: Date) => d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
+
+/** "19:00–21:00"; se terminar em outro dia: "19:00–01:00 (dia 13)" */
+export function faixaHorario(e: Janela): string {
+  const ini = new Date(e.inicio)
+  const fim = fimEfetivo(e)
+  const outroDia = fim.toDateString() !== ini.toDateString()
+  return `${hhmm(ini)}–${hhmm(fim)}${outroDia ? ` (dia ${fim.getDate()})` : ''}`
+}
+
+/** "30 min", "1 h", "1 h 30", "2 h" */
+export function rotuloDuracao(min: number): string {
+  const h = Math.floor(min / 60)
+  const m = min % 60
+  if (!h) return `${m} min`
+  return m ? `${h} h ${m}` : `${h} h`
+}

@@ -52,3 +52,45 @@ test('filtro do calendário: todos, só compromissos, só auditório', () => {
   assert.deepEqual(aplicarFiltroTipo(evs, 'auditorio').map((e) => e.titulo), ['b'])
   assert.deepEqual(aplicarFiltroTipo(evs, 'compromissos').map((e) => e.titulo), ['a', 'c'])
 })
+
+import { conflitos, duracaoMin, faixaHorario, fimPorDuracao, idsEmConflito, rotuloDuracao, sobrepoe } from '../../src/lib/auditorio.ts'
+
+const aud = (id: string, ini: Date, fimH?: number) =>
+  ({ id, titulo: id, tipo: 'auditorio', status: 'pendente', inicio: ini.toISOString(), fim: fimH == null ? null : new Date(ini.getFullYear(), ini.getMonth(), ini.getDate(), fimH).toISOString() }) as Evento
+
+test('duração: término informado ou 2 h padrão', () => {
+  assert.equal(duracaoMin(aud('a', local(12, 18, 19), 22)), 180)
+  assert.equal(duracaoMin(aud('b', local(12, 18, 19))), 120)
+  assert.equal(fimPorDuracao(local(12, 18, 19).toISOString(), 90), new Date(2026, 11, 18, 20, 30).toISOString())
+  assert.equal(rotuloDuracao(30), '30 min')
+  assert.equal(rotuloDuracao(90), '1 h 30')
+  assert.equal(rotuloDuracao(120), '2 h')
+})
+
+test('faixa de horário, inclusive virando o dia', () => {
+  assert.equal(faixaHorario(aud('a', local(12, 18, 19), 21)), '19:00–21:00')
+  assert.equal(faixaHorario({ inicio: local(12, 18, 23).toISOString(), fim: local(12, 19, 1).toISOString() }), '23:00–01:00 (dia 19)')
+})
+
+test('sobreposição: bate quando cruza, não quando só encosta', () => {
+  assert.equal(sobrepoe(aud('a', local(12, 18, 19), 21), aud('b', local(12, 18, 20), 22)), true)
+  assert.equal(sobrepoe(aud('a', local(12, 18, 19), 21), aud('b', local(12, 18, 21), 23)), false)
+  assert.equal(sobrepoe(aud('a', local(12, 18, 19)), aud('b', local(12, 18, 20))), true) // sem fim: 2 h padrão
+  assert.equal(sobrepoe(aud('a', local(12, 18, 9), 12), aud('b', local(12, 18, 19), 21)), false)
+})
+
+test('conflitos ignoram o próprio, compromissos, cancelados e concluídos', () => {
+  const lista = [
+    aud('palestra', local(12, 18, 19), 21),
+    { ...aud('reunião', local(12, 18, 19), 21), tipo: 'compromisso' } as Evento,
+    { ...aud('cancelado', local(12, 18, 19), 21), status: 'cancelado' } as Evento,
+    { ...aud('feito', local(12, 18, 19), 21), status: 'concluido' } as Evento,
+  ]
+  assert.deepEqual(conflitos({ inicio: local(12, 18, 20).toISOString(), fim: local(12, 18, 22).toISOString() }, lista).map((e) => e.id), ['palestra'])
+  assert.deepEqual(conflitos({ id: 'palestra', inicio: local(12, 18, 19).toISOString(), fim: local(12, 18, 21).toISOString() }, lista), [])
+})
+
+test('idsEmConflito marca os dois lados do choque', () => {
+  const ids = idsEmConflito([aud('a', local(12, 18, 19), 21), aud('b', local(12, 18, 20), 22), aud('c', local(12, 18, 9), 11)])
+  assert.deepEqual([...ids].sort(), ['a', 'b'])
+})

@@ -889,3 +889,14 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .auditorio-card--vazio .auditorio-card__titulo { white-space: normal; }
 .tipo-evento { grid-template-columns: repeat(2, 1fr); margin-top: 0; }
 .tipo-evento button[aria-pressed="true"]:last-child { color: #6142b0; }
+/* auditório: duração e choque de horário */
+.card__faixa { font-weight: 600; color: #6142b0 !important; }
+.card--choque { border-color: #f4c6c6; border-left-color: var(--erro); background: #fffafa; }
+.selo--choque { margin: 0 6px 4px 0; background: #fef2f2; color: var(--erro); }
+.cal__pontos i.aud.choque { background: var(--erro); }
+.aviso-choque { padding: 12px 14px; border: 1px solid #f4c6c6; border-left: 4px solid var(--erro); border-radius: 12px; background: #fef2f2; color: #7f1d1d; }
+.aviso-choque strong { display: block; color: var(--erro); }
+.aviso-choque ul { margin: 6px 0; padding-left: 18px; }
+.aviso-choque small { color: #7f1d1d; }
+.form__dica { display: block; margin-top: 4px; font-size: .82rem; font-weight: 600; color: #6142b0; }
+.auditorio-card__choque { margin-top: 4px; font-size: .78rem; font-weight: 700; color: var(--erro); }
