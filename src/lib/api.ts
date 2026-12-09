@@ -28,7 +28,7 @@ export async function listarEventos(de: Date, ate: Date): Promise<Evento[]> {
   return data as Evento[]
 }
 
-type Projecao = Pick<Evento, 'serie_id' | 'ocorrencia_n' | 'inicio' | 'fim' | 'titulo' | 'descricao' | 'lembrar_min_antes' | 'recorrencia' | 'responsavel'>
+type Projecao = Pick<Evento, 'serie_id' | 'ocorrencia_n' | 'inicio' | 'fim' | 'titulo' | 'descricao' | 'lembrar_min_antes' | 'recorrencia' | 'responsavel' | 'tipo'>
 
 /**
  * Repetições futuras ainda não gravadas (o servidor grava só 7 dias à frente).
@@ -44,6 +44,7 @@ export async function listarPrevistas(de: Date, ate: Date): Promise<Evento[]> {
   return (data as Projecao[]).map((p) => ({
     ...p,
     responsavel: p.responsavel ?? null,
+    tipo: p.tipo ?? 'compromisso',
     id: `prevista-${p.serie_id}-${p.ocorrencia_n}`,
     user_id: '',
     adiar_ate: null,
@@ -53,6 +54,20 @@ export async function listarPrevistas(de: Date, ate: Date): Promise<Evento[]> {
     lembretes_enviados: 0,
     prevista: true,
   }))
+}
+
+/** Eventos do auditório daqui para frente (card da Visão geral), o mais próximo primeiro */
+export async function listarProximosAuditorio(limite = 50): Promise<Evento[]> {
+  const { data, error } = await supabase
+    .from('eventos')
+    .select('*')
+    .eq('tipo', 'auditorio')
+    .eq('status', 'pendente')
+    .gte('inicio', new Date().toISOString())
+    .order('inicio')
+    .limit(limite)
+  if (error) throw error
+  return data as Evento[]
 }
 
 export async function criarEvento(r: Rascunho): Promise<void> {
@@ -65,11 +80,12 @@ export async function criarEvento(r: Rascunho): Promise<void> {
     recorrencia: r.recorrencia,
     transcricao: r.transcricao,
     responsavel: r.responsavel ?? null,
+    tipo: r.tipo ?? 'compromisso',
   })
   if (error) throw error
 }
 
-export type CamposEvento = Partial<Pick<Evento, 'titulo' | 'descricao' | 'inicio' | 'fim' | 'lembrar_min_antes' | 'responsavel'>>
+export type CamposEvento = Partial<Pick<Evento, 'titulo' | 'descricao' | 'inicio' | 'fim' | 'lembrar_min_antes' | 'responsavel' | 'tipo'>>
 
 /**
  * Edita um compromisso já salvo (corrigir o que a IA entendeu errado ou remarcar).

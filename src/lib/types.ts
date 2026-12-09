@@ -1,5 +1,7 @@
 export type Recorrencia = 'diaria' | 'semanal' | 'mensal' | null
 export type StatusEvento = 'pendente' | 'concluido' | 'cancelado'
+/** compromisso (padrão) | auditorio = evento no auditório do escritório (0023) */
+export type TipoEvento = 'compromisso' | 'auditorio'
 
 export type Evento = {
   id: string
@@ -21,6 +23,7 @@ export type Evento = {
   ocorrencia_n: number | null
   /** null = do dono da conta; nome = membro da equipe */
   responsavel: string | null
+  tipo: TipoEvento
   /** repetição calculada (ainda não gravada no banco): só para exibir no calendário */
   prevista?: boolean
 }
@@ -79,6 +82,8 @@ export type Rascunho = {
   transcricao: string | null
   /** de quem é (equipe); null = do dono da conta */
   responsavel?: string | null
+  /** evento do auditório? (sugerido pela fala; a pessoa confirma) */
+  tipo?: TipoEvento
 }
 
 // ---------------------------------------------------------------

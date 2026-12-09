@@ -5,7 +5,8 @@ import { FiltroDono } from '../components/FiltroDono'
 import { IconeMic } from '../components/Recorder'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { useAcaoNotificacao } from '../hooks/useAcaoNotificacao'
-import { concluirEvento, excluirEvento, listarEventos, listarPredios, listarVistorias, meuNome } from '../lib/api'
+import { concluirEvento, excluirEvento, listarEventos, listarPredios, listarProximosAuditorio, listarVistorias, meuNome } from '../lib/api'
+import { dataDoEvento, quandoFalta, resumoAuditorio } from '../lib/auditorio'
 import { brl, calcularIndicadores, listarOS } from '../lib/os'
 import { resumir } from '../lib/apartamentos'
 import { dataPorExtenso, hora, inicioDoDia, somarDias } from '../lib/datas'
@@ -71,6 +72,13 @@ const Icone = {
       <path d="M12 5v14M5 12h14" />
     </svg>
   ),
+  palco: (
+    <svg {...tracos}>
+      <path d="M3.5 20.5h17M5 20.5v-4h14v4M6 16.5c0-5 2.7-9 6-9s6 4 6 9" />
+      <circle cx="12" cy="5" r="1.6" />
+      <path d="M9.5 12.5h.01M12 11.5h.01M14.5 12.5h.01" strokeWidth={2.4} />
+    </svg>
+  ),
   ajustes: (
     <svg {...tracos}>
       <path d="M4 7h10M18 7h2M4 17h4M12 17h8" />
@@ -117,6 +125,7 @@ export function Hoje() {
   const [predios, setPredios] = useState<Predio[] | null>(null)
   const [vistoriasAbertas, setVistoriasAbertas] = useState<number | null>(null)
   const [ordens, setOrdens] = useState<OrdemServico[] | null>(null)
+  const [auditorio, setAuditorio] = useState<Evento[] | null>(null)
   const [nome, setNome] = useState<string | null>(null)
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
@@ -132,6 +141,7 @@ export function Hoje() {
       .then((v) => setVistoriasAbertas(v.filter((x) => x.status !== 'concluida').length))
       .catch(() => setVistoriasAbertas(null))
     listarOS().then(setOrdens).catch(() => setOrdens(null))
+    listarProximosAuditorio().then(setAuditorio).catch(() => setAuditorio(null))
     meuNome().then(setNome).catch(() => {})
     try {
       const hoje = inicioDoDia()
@@ -168,6 +178,8 @@ export function Hoje() {
   const proximo = pendentes.find((e) => new Date(e.inicio) >= agora)
   const atrasados = pendentes.filter((e) => new Date(e.inicio) < agora).length
 
+  const aud = useMemo(() => (auditorio ? resumoAuditorio(auditorio, agora) : null), [auditorio, agora])
+
   const os = useMemo(() => (ordens ? calcularIndicadores(ordens, agora) : null), [ordens, agora])
 
   const imoveis = useMemo(() => {
@@ -193,7 +205,7 @@ export function Hoje() {
       <Link to="/gravar" className="painel__cta">
         <span>
           <strong>Gravar agora</strong>
-          <small>Um compromisso ou o status de um imóvel</small>
+          <small>Compromisso, evento no auditório ou status de um imóvel</small>
         </span>
         <span className="painel__cta-icone" aria-hidden="true">
           <IconeMic tamanho={24} />
@@ -240,6 +252,43 @@ export function Hoje() {
               detalhe={carregando ? undefined : proximo ? proximo.titulo : 'nada mais hoje'}
             />
           </div>
+        </section>
+
+        <section className="painel__bloco" aria-labelledby="bloco-auditorio">
+          <h3 className="painel__secao" id="bloco-auditorio">
+            Auditório <Link to="/calendario?tipo=auditorio">ver eventos →</Link>
+          </h3>
+          {aud?.proximo ? (
+            <Link
+              to={`/calendario?tipo=auditorio&dia=${aud.proximo.inicio}`}
+              className="painel__card auditorio-card"
+              aria-label={`Próximo evento no auditório: ${aud.proximo.titulo}, ${dataDoEvento(aud.proximo.inicio)}`}
+            >
+              <span className="auditorio-card__data" aria-hidden="true">
+                <b>{new Date(aud.proximo.inicio).getDate()}</b>
+                <small>{new Date(aud.proximo.inicio).toLocaleDateString('pt-BR', { month: 'short' }).replace('.', '')}</small>
+              </span>
+              <span className="painel__texto">
+                <span className="painel__rotulo">
+                  Próximo evento · <strong className="auditorio-card__falta">{quandoFalta(aud.proximo.inicio, agora)}</strong>
+                </span>
+                <strong className="auditorio-card__titulo">{aud.proximo.titulo}</strong>
+                <span className="painel__detalhe">
+                  {dataDoEvento(aud.proximo.inicio)}
+                  {aud.total > 1 && ` · ${aud.total} eventos agendados`}
+                </span>
+              </span>
+            </Link>
+          ) : (
+            <Link to="/gravar" className="painel__card auditorio-card auditorio-card--vazio">
+              <span className="painel__icone painel__icone--roxo">{Icone.palco}</span>
+              <span className="painel__texto">
+                <span className="painel__rotulo">Auditório</span>
+                <strong className="auditorio-card__titulo">{auditorio == null ? (carregando ? '…' : '—') : 'Nenhum evento agendado'}</strong>
+                <span className="painel__detalhe">Para agendar, toque em Gravar e diga “evento no auditório dia 18 às 19h”.</span>
+              </span>
+            </Link>
+          )}
         </section>
 
         <section className="painel__bloco" aria-labelledby="bloco-imoveis">

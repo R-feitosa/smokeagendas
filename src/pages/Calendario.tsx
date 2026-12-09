@@ -1,6 +1,9 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useSearchParams } from 'react-router-dom'
 import { EventCard } from '../components/EventCard'
 import { FiltroDono } from '../components/FiltroDono'
+import { FiltroTipo, useFiltroTipo } from '../components/FiltroTipo'
+import { aplicarFiltroTipo } from '../lib/auditorio'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { concluirEvento, excluirEvento, listarEventos, listarPrevistas } from '../lib/api'
 import {
@@ -38,12 +41,23 @@ function modoSalvo(): Modo {
 
 export function Calendario() {
   const [modo, setModoState] = useState<Modo>(modoSalvo)
-  const [dia, setDia] = useState(() => inicioDoDia()) // dia selecionado; define o período visível
+  const [params, setParams] = useSearchParams()
+  // vindo do card do auditório: ?tipo=auditorio&dia=<ISO> abre o dia do evento já filtrado
+  const [dia, setDia] = useState(() => {
+    const d = params.get('dia') ? new Date(params.get('dia')!) : null
+    return d && !Number.isNaN(d.getTime()) ? inicioDoDia(d) : inicioDoDia()
+  }) // dia selecionado; define o período visível
   const [eventos, setEventos] = useState<Evento[]>([])
   const [carregando, setCarregando] = useState(true)
   const [erro, setErro] = useState<string | null>(null)
   const equipe = useEquipe()
   const { filtro, setFiltro, aplicar } = useFiltroDono()
+  const { filtro: filtroTipo, setFiltro: setFiltroTipo } = useFiltroTipo()
+
+  useEffect(() => {
+    if (params.get('tipo') === 'auditorio') setFiltroTipo('auditorio')
+    if (params.has('tipo') || params.has('dia')) setParams({}, { replace: true })
+  }, []) // eslint-disable-line react-hooks/exhaustive-deps
 
   function setModo(m: Modo) {
     setModoState(m)
@@ -82,7 +96,7 @@ export function Calendario() {
     carregar()
   }, [carregar])
 
-  const visiveis = useMemo(() => aplicar(eventos), [eventos, filtro]) // eslint-disable-line react-hooks/exhaustive-deps
+  const visiveis = useMemo(() => aplicarFiltroTipo(aplicar(eventos), filtroTipo), [eventos, filtro, filtroTipo]) // eslint-disable-line react-hooks/exhaustive-deps
   const porDia = useMemo(() => {
     const mapa = new Map<string, Evento[]>()
     for (const e of visiveis) {
@@ -107,6 +121,9 @@ export function Calendario() {
         ? mesmoDia(inicioDaSemana(dia), inicioDaSemana(hoje))
         : dia.getMonth() === hoje.getMonth() && dia.getFullYear() === hoje.getFullYear()
   const titulo = modo === 'dia' ? dataPorExtenso(dia) : modo === 'semana' ? rotuloSemana(dia) : rotuloMes(dia)
+
+  const vazio = (quando: string) =>
+    filtroTipo === 'auditorio' ? `Nenhum evento no auditório ${quando}.` : `Nada marcado ${quando}.`
 
   const lista = (evs: Evento[]) => (
     <ul className="lista">
@@ -133,7 +150,7 @@ export function Calendario() {
     evs.length > 0 && (
       <span className="cal__pontos" aria-hidden="true">
         {evs.slice(0, 3).map((e) => (
-          <i key={e.id} className={e.prevista ? 'prev' : undefined} />
+          <i key={e.id} className={[e.prevista && 'prev', e.tipo === 'auditorio' && 'aud'].filter(Boolean).join(' ') || undefined} />
         ))}
         {evs.length > 3 && <b>+</b>}
       </span>
@@ -151,6 +168,7 @@ export function Calendario() {
         ))}
       </div>
 
+      <FiltroTipo filtro={filtroTipo} onMudar={setFiltroTipo} />
       <FiltroDono filtro={filtro} onMudar={setFiltro} equipe={equipe} />
 
       <div className="cal__nav">
@@ -203,7 +221,7 @@ export function Calendario() {
             })}
           </div>
           <h3>{rotuloDia(dia)}</h3>
-          {doDia(dia).length ? lista(doDia(dia)) : !carregando && <p className="vazio">Nada marcado neste dia.</p>}
+          {doDia(dia).length ? lista(doDia(dia)) : !carregando && <p className="vazio">{vazio('neste dia')}</p>}
         </>
       )}
 
@@ -227,7 +245,7 @@ export function Calendario() {
               </button>
             ))}
           </div>
-          {!carregando && visiveis.length === 0 && <p className="vazio">Nada marcado nesta semana.</p>}
+          {!carregando && visiveis.length === 0 && <p className="vazio">{vazio('nesta semana')}</p>}
           {Array.from({ length: 7 }, (_, i) => somarDias(inicioDaSemana(dia), i))
             .filter((d) => doDia(d).length)
             .map((d) => (
@@ -241,7 +259,7 @@ export function Calendario() {
 
       {modo === 'dia' && (
         <>
-          {!carregando && visiveis.length === 0 && <p className="vazio">Nada marcado neste dia.</p>}
+          {!carregando && visiveis.length === 0 && <p className="vazio">{vazio('neste dia')}</p>}
           {lista(doDia(dia))}
         </>
       )}

@@ -7,6 +7,7 @@ import { Recorder } from '../components/Recorder'
 import { criarEvento, listarPredios, processarAudio } from '../lib/api'
 import { interpretarComando, type ComandoApartamento } from '../lib/comandoApartamento'
 import { detectarResponsavel, useEquipe } from '../lib/equipe'
+import { tipoDaFala } from '../lib/auditorio'
 import type { Rascunho } from '../lib/types'
 
 type Etapa = 'gravar' | 'processando' | 'confirmar' | 'apartamento'
@@ -16,6 +17,7 @@ const EXEMPLOS = [
   'Pagar o boleto do condomínio amanhã às 9h',
   'Audiência dia 12 às 14h, me lembra 1 dia antes',
   'Revisão do caixa toda segunda às 8h',
+  'Palestra no auditório dia 18 às 19h, me avisa 1 dia antes',
   'O apartamento 304 do Feitosa 2 está desocupado',
 ]
 
@@ -44,7 +46,7 @@ export function Gravar() {
     const predios = listarPredios().catch(() => [])
     try {
       const r = await processarAudio(blob)
-      setRascunho({ ...r, responsavel: detectarResponsavel(r.transcricao, equipe) })
+      setRascunho({ ...r, responsavel: detectarResponsavel(r.transcricao, equipe), tipo: tipoDaFala(r.transcricao) })
       const cmd = interpretarComando(r.transcricao, await predios)
       setComando(cmd)
       setEtapa(cmd ? 'apartamento' : 'confirmar')
@@ -77,7 +79,7 @@ export function Gravar() {
   return (
     <section>
       <h2>Gravar</h2>
-      <p className="sub">Um compromisso (o quê, quando e com quanta antecedência avisar) ou o status de um apartamento.</p>
+      <p className="sub">Um compromisso (o quê, quando e com quanta antecedência avisar), um evento no auditório ou o status de um apartamento.</p>
 
       {erro && (
         <div className="erro-box" role="alert">

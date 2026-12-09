@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import type { Rascunho, Recorrencia } from '../lib/types'
+import type { Rascunho, Recorrencia, TipoEvento } from '../lib/types'
 import { deInput, paraInput, rotuloAntecedencia } from '../lib/datas'
 import { useEquipe } from '../lib/equipe'
 
@@ -30,6 +30,7 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
   const [antes, setAntes] = useState(rascunho.lembrar_min_antes)
   const [recorrencia, setRecorrencia] = useState<Recorrencia>(rascunho.recorrencia)
   const [responsavel, setResponsavel] = useState<string>(rascunho.responsavel ?? '')
+  const [tipo, setTipo] = useState<TipoEvento>(rascunho.tipo ?? 'compromisso')
   const equipe = useEquipe()
 
   return (
@@ -45,10 +46,20 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
           lembrar_min_antes: antes,
           recorrencia,
           responsavel: responsavel || null,
+          tipo,
         })
       }}
     >
       {rascunho.transcricao && <blockquote className="transcricao">“{rascunho.transcricao}”</blockquote>}
+
+      <div className="segmentado segmentado--2 tipo-evento" role="group" aria-label="O que é">
+        <button type="button" aria-pressed={tipo === 'compromisso'} onClick={() => setTipo('compromisso')}>
+          Compromisso
+        </button>
+        <button type="button" aria-pressed={tipo === 'auditorio'} onClick={() => setTipo('auditorio')}>
+          Evento no auditório
+        </button>
+      </div>
 
       {(equipe.length > 0 || responsavel) && (
         <label>

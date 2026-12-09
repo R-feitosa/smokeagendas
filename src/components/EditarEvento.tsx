@@ -78,6 +78,7 @@ export function EditarEvento({ evento, onMudou, onFechar }: Props) {
     recorrencia: evento.recorrencia,
     transcricao: null,
     responsavel: evento.responsavel,
+    tipo: evento.tipo,
   }
   const quando = new Date(evento.inicio)
   const previa = (o: OpcaoAdiar) => {
@@ -149,6 +150,7 @@ export function EditarEvento({ evento, onMudou, onFechar }: Props) {
                 fim: evento.fim ? new Date(new Date(evento.fim).getTime() + delta).toISOString() : null,
                 lembrar_min_antes: r.lembrar_min_antes,
                 responsavel: r.responsavel ?? null,
+                tipo: r.tipo ?? evento.tipo,
               })
             }}
           />

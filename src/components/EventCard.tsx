@@ -24,7 +24,7 @@ export function EventCard({ evento, onConcluir, onExcluir, onEditado }: Props) {
   // repetição só prevista (ainda não gravada) não tem o que editar
   const editavel = !!onEditado && !evento.prevista && !feito
   return (
-    <li className={`card ${feito ? 'card--feito' : ''} ${evento.prevista ? 'card--prevista' : ''}`}>
+    <li className={`card ${feito ? 'card--feito' : ''} ${evento.prevista ? 'card--prevista' : ''} ${evento.tipo === 'auditorio' ? 'card--auditorio' : ''}`}>
       <div className="card__hora">{hora(evento.inicio)}</div>
       <div
         className={`card__corpo ${editavel ? 'card__corpo--toque' : ''}`}
@@ -41,6 +41,7 @@ export function EventCard({ evento, onConcluir, onExcluir, onEditado }: Props) {
           },
         })}
       >
+        {evento.tipo === 'auditorio' && <span className="selo selo--auditorio">Auditório</span>}
         {evento.responsavel && <span className="selo selo--pessoa">{evento.responsavel}</span>}
         <strong>{evento.titulo}</strong>
         {evento.descricao && <p>{evento.descricao}</p>}
