@@ -37,18 +37,6 @@ const Icone = {
       <path d="M4 11.5 12 5l8 6.5M6 10v9.5h12V10M10 19.5v-5h4v5" />
     </svg>
   ),
-  calendario: (
-    <svg {...tracos}>
-      <rect x="3.5" y="5" width="17" height="15.5" rx="2.5" />
-      <path d="M3.5 9.5h17M8 3v4M16 3v4M8 13h.01M12 13h.01M16 13h.01M8 16.5h.01M12 16.5h.01" />
-    </svg>
-  ),
-  predio: (
-    <svg {...tracos}>
-      <path d="M4.5 20.5V6l7.5-2.5L19.5 6v14.5M3 20.5h18M10 20.5v-3.5h4v3.5" />
-      <path d="M8.5 9h.01M12 9h.01M15.5 9h.01M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01" strokeWidth={2.4} />
-    </svg>
-  ),
   vistoria: (
     <svg {...tracos}>
       <rect x="5" y="4" width="14" height="17" rx="2.5" />
@@ -65,11 +53,6 @@ const Icone = {
     <svg {...tracos}>
       <circle cx="12" cy="12" r="8.5" />
       <path d="m8.5 12.2 2.4 2.4 4.6-4.8" />
-    </svg>
-  ),
-  mais: (
-    <svg {...tracos}>
-      <path d="M12 5v14M5 12h14" />
     </svg>
   ),
   palco: (
@@ -216,25 +199,6 @@ export function Hoje() {
           <IconeMic tamanho={24} />
         </span>
       </Link>
-
-      <div className="painel__acoes" role="group" aria-label="Ações rápidas">
-        <Link to="/os/nova" className="painel__acao">
-          <span className="painel__icone painel__icone--azul">{Icone.mais}</span>
-          Nova OS
-        </Link>
-        <Link to="/vistorias" className="painel__acao">
-          <span className="painel__icone painel__icone--azul">{Icone.vistoria}</span>
-          Vistorias
-        </Link>
-        <Link to="/apartamentos" className="painel__acao">
-          <span className="painel__icone painel__icone--azul">{Icone.predio}</span>
-          Apartamentos
-        </Link>
-        <Link to="/calendario" className="painel__acao">
-          <span className="painel__icone painel__icone--azul">{Icone.calendario}</span>
-          Calendário
-        </Link>
-      </div>
 
       <div className="painel__blocos">
         <section className="painel__bloco" aria-labelledby="bloco-agenda">
