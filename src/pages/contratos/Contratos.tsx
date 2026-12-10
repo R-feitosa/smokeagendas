@@ -23,7 +23,7 @@ export function Contratos() {
         setLista(c)
       })
       .catch((e) =>
-        setErro(semTabelasDeApartamentos(e) ? 'Os contratos ainda não existem no servidor (falta aplicar a migration 0023_contratos).' : 'Não foi possível carregar os contratos.'),
+        setErro(semTabelasDeApartamentos(e) ? 'Os contratos ainda não existem no servidor (falta aplicar a migration 0024_contratos).' : 'Não foi possível carregar os contratos.'),
       )
   }, [])
 

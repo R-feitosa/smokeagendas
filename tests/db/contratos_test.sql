@@ -1,4 +1,4 @@
--- 0023: moldes e contratos. Rode com: npm run test:db
+-- 0024: moldes e contratos. Rode com: npm run test:db
 \set ON_ERROR_STOP on
 set client_min_messages = warning;
 
