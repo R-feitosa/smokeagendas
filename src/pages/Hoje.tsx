@@ -138,7 +138,7 @@ export function Hoje() {
         </Link>
         <h2>
           {saudacao(agora)}
-          {nome ? `, ${nome}` : ''} <span aria-hidden="true">👋</span>
+          {nome ? `, ${nome}` : ''}
         </h2>
         <p className="sub">{dataPorExtenso(agora)}</p>
       </header>
@@ -156,7 +156,7 @@ export function Hoje() {
       <div className="painel__blocos">
         <section className="painel__bloco" aria-labelledby="bloco-agenda">
           <h3 className="painel__secao" id="bloco-agenda">
-            Agenda <Link to="/calendario">ver calendário →</Link>
+            Agenda <Link to="/calendario">Abrir calendário</Link>
           </h3>
           <div className="painel__grade">
             <Indicador
@@ -178,7 +178,7 @@ export function Hoje() {
 
         <section className="painel__bloco" aria-labelledby="bloco-auditorio">
           <h3 className="painel__secao" id="bloco-auditorio">
-            Auditório <Link to="/calendario?tipo=auditorio">ver eventos →</Link>
+            Auditório <Link to="/calendario?tipo=auditorio">Ver eventos</Link>
           </h3>
           {aud?.proximo ? (
             <Link
