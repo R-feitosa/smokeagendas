@@ -3,11 +3,11 @@ import { useEffect, useRef, useState } from 'react'
 /**
  * Abertura do app (antes do login): a logo da Feitosa sendo construída como uma
  * mini obra.
- *   cenário: céu de entardecer com estrelas, cidade ao fundo, terreno com cones e areia;
+ *   cenário: cidade ao fundo, terreno com cones e areia;
  *   1) a planta do prédio é riscada no chão (traço de projeto) e sobem os andaimes;
  *   2) o guindaste (luz vermelha no topo) desce as lajes no cabo, de baixo para cima,
  *      com um leve balanço, e o telhado por último; poeira a cada assentamento;
- *   3) andaimes e guindaste saem, um brilho percorre a logo, halo dourado e o nome.
+ *   3) andaimes e guindaste saem e o nome aparece (sem estrelas, brilhos nem faíscas).
  * Carregamento: as 4 etapas da obra com ícone e marcação, porcentagem e barra.
  *
  * Só termina quando `pronto` (sessão conferida) E a animação acabou. Tocar pula.
@@ -32,16 +32,8 @@ const ETAPAS = [
   { nome: 'Fundação', de: 0.2, ate: 0.37, icone: <svg {...tracos}><path d="M3 20h18M5 20v-4h14v4M8 16v-3h8v3" /></svg> },
   { nome: 'Estrutura', de: 0.37, ate: 0.63, icone: <svg {...tracos}><path d="M5 21V7h14v14M5 11h14M5 15h14M9 7v14M15 7v14" /></svg> },
   { nome: 'Cobertura', de: 0.63, ate: 0.77, icone: <svg {...tracos}><path d="M3 11 12 4l9 7M6 10v10h12V10" /></svg> },
-  { nome: 'Acabamento', de: 0.77, ate: 0.97, icone: <svg {...tracos}><path d="m12 3 1.8 4.6L18 9l-4.2 1.4L12 15l-1.8-4.6L6 9l4.2-1.4Z" /><path d="M18 15l.8 2 2 .8-2 .8-.8 2-.8-2-2-.8 2-.8Z" /></svg> },
+  { nome: 'Acabamento', de: 0.77, ate: 0.97, icone: <svg {...tracos}><rect x="4" y="3.5" width="14" height="5" rx="1.5" /><path d="M18 6h2v5h-8v3M11 14h2v6.5h-2Z" /></svg> },
 ]
-
-// estrelas fixas (mesmas posições sempre)
-const ESTRELAS = Array.from({ length: 34 }, (_, i) => ({
-  x: (i * 97 + 23) % 360,
-  y: ((i * 53 + 11) % 150) + 4,
-  r: i % 5 === 0 ? 1.4 : 0.8,
-  atraso: (i * 0.37) % 3,
-}))
 
 // silhueta da cidade ao fundo: [x, largura, altura]
 const PREDIOS_FUNDO: [number, number, number][] = [
@@ -88,15 +80,6 @@ export function AberturaObra({ pronto, onFim }: Props) {
   const frase = [...FRASES].reverse().find(([de]) => progresso >= de)?.[1] ?? ''
   const pct = Math.round(progresso * 100)
 
-  const logo = (
-    <>
-      <polygon points="0,57 170,0 265,45 265,88 0,88" />
-      <rect x="0" y="100" width="235" height="35" />
-      <rect x="0" y="147" width="265" height="38" />
-      <rect x="0" y="197" width="235" height="38" />
-    </>
-  )
-
   return (
     <div
       className={`obra ${pulou ? 'obra--pulou' : ''} ${saindo ? 'obra--saindo' : ''}`}
@@ -118,29 +101,11 @@ export function AberturaObra({ pronto, onFim }: Props) {
             <stop offset="0" stopColor="#0f1838" />
             <stop offset="1" stopColor="#0a1029" stopOpacity="0" />
           </linearGradient>
-          <linearGradient id="obra-brilho" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stopColor="#fff" stopOpacity="0" />
-            <stop offset=".5" stopColor="#fff" stopOpacity=".95" />
-            <stop offset="1" stopColor="#fff" stopOpacity="0" />
-          </linearGradient>
-          <radialGradient id="obra-halo">
-            <stop offset="0" stopColor="#ffd27a" stopOpacity=".55" />
-            <stop offset=".55" stopColor="#f2a21e" stopOpacity=".18" />
-            <stop offset="1" stopColor="#f2a21e" stopOpacity="0" />
-          </radialGradient>
           <clipPath id="obra-abaixo-da-lanca">
             {/* coordenadas do grupo da logo: esconde o cabo acima da lança */}
             <rect x="-36" y="-25" width="360" height="300" />
           </clipPath>
-          <clipPath id="obra-forma-logo">{logo}</clipPath>
         </defs>
-
-        {/* céu: estrelas piscando */}
-        <g className="obra__estrelas">
-          {ESTRELAS.map((e, i) => (
-            <circle key={i} cx={e.x} cy={e.y} r={e.r} style={{ animationDelay: `${e.atraso}s` }} />
-          ))}
-        </g>
 
         {/* cidade ao fundo */}
         <g className="obra__cidade">
@@ -183,9 +148,6 @@ export function AberturaObra({ pronto, onFim }: Props) {
         </g>
 
         <g transform="translate(36 61)">
-          {/* halo dourado do prédio pronto */}
-          <circle className="obra__halo" cx="132" cy="125" r="175" fill="url(#obra-halo)" />
-
           {/* 1) planta riscada (traço de projeto) */}
           <g className="obra__risco" fill="none" stroke="#9ec9ff" strokeWidth="1.4">
             <polygon points="0,57 170,0 265,45 265,88 0,88" pathLength={1} />
@@ -225,25 +187,6 @@ export function AberturaObra({ pronto, onFim }: Props) {
             </g>
           ))}
 
-          {/* 3) brilho percorrendo a logo pronta */}
-          <g clipPath="url(#obra-forma-logo)">
-            <rect className="obra__reflexo" x="-140" y="-20" width="90" height="280" fill="url(#obra-brilho)" transform="skewX(-18)" />
-          </g>
-
-          {/* faíscas */}
-          {[
-            [170, -6, 1],
-            [268, 40, 0.8],
-            [-6, 60, 0.7],
-            [240, 238, 0.6],
-          ].map(([x, y, s], i) => (
-            <path
-              key={i}
-              className={`obra__faisca obra__faisca--${i + 1}`}
-              d="M0-9 2-2 9 0 2 2 0 9-2 2-9 0-2-2Z"
-              transform={`translate(${x} ${y}) scale(${s})`}
-            />
-          ))}
         </g>
       </svg>
 

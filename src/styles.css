@@ -1164,3 +1164,17 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 }
 .segmentado button { display: flex; align-items: baseline; justify-content: center; gap: 6px; padding: 9px 0; }
 .tabbar a { font-size: clamp(.64rem, 2.8vw, .75rem); }
+
+/* abertura (Balanceado): o prédio continua subindo; sem estrelas, brilho, halo nem faíscas */
+.obra { background: var(--cor-escura); }
+.obra__planta { display: none; }
+.obra__risco, .obra__farol { filter: none; }
+.obra__nome { text-shadow: none; }
+@keyframes obra-nome { from { opacity: 0; transform: translateY(6px); } }
+.obra__etapa-icone { border-radius: var(--r1); }
+.obra__etapa-item { font-size: .75rem; }
+.obra__etapa-item--ativa .obra__etapa-icone { transform: none; box-shadow: none; animation: none; background: rgba(255, 255, 255, .08); border-color: #fff; color: #fff; }
+.obra__etapa-item--feita .obra__etapa-icone { background: #fff; color: var(--cor-escura); }
+.obra__barra { height: 4px; }
+.obra__barra i { background: #fff; box-shadow: none; }
+.obra__dica { font-size: .8125rem; color: rgba(255, 255, 255, .6); }

@@ -143,7 +143,7 @@ export function ComandoApartamentoResultado({ comando, transcricao, onEraComprom
           </Link>
         ) : (
           <Link to="/apartamentos" className="btn">
-            Ver na aba Apartamentos
+            Ver na aba Imóveis
           </Link>
         )}
       </div>

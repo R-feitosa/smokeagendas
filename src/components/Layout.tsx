@@ -93,7 +93,7 @@ export function Layout() {
           <span>
             <IconeApartamentos />
           </span>
-          Apartamentos
+          Imóveis
         </NavLink>
         <NavLink to={ultimaSubAba()} className={() => (servicos ? 'active' : '')}>
           <span>
