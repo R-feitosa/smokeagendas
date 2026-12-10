@@ -1,3 +1,4 @@
+import { SubAbasImoveis } from '../components/SubAbasImoveis'
 import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react'
 import { Fumaca, type FumacaHandle } from '../components/Fumaca'
 import { UnidadeFolha } from '../components/UnidadeFolha'
@@ -173,6 +174,7 @@ export function Apartamentos() {
 
   return (
     <section className="aptos">
+      <SubAbasImoveis atual="apartamentos" />
       <h2>Apartamentos</h2>
       <p className="sub">
         {predios?.length

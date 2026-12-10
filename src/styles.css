@@ -867,3 +867,84 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 .evento-folha__opcao:disabled { opacity: .6; }
 .evento-folha__editar { margin-top: 14px; }
 .folha .form { margin-top: 4px; }
+
+/* ---------- Contratos ---------- */
+.ct h2 { margin-bottom: 4px; }
+.ct-titulo { font-size: 1.15rem; line-height: 1.3; }
+.ct-moldes { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.ct-molde { width: 100%; display: flex; align-items: center; gap: 12px; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: #fff; color: var(--texto); text-decoration: none; font: inherit; text-align: left; cursor: pointer; }
+.ct-molde:active { background: var(--cor-clara); }
+.ct-molde__icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--cor-clara); color: var(--cor); }
+.ct-molde__texto { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.ct-molde__texto small { color: var(--suave); font-size: .82rem; }
+.ct-molde__seta { flex: none; font-size: 1.4rem; color: var(--suave); }
+
+.ct-form { display: flex; flex-direction: column; gap: 14px; }
+.ct-grupo { margin: 0; padding: 14px; border: 1px solid var(--borda); border-radius: 14px; background: #fff; min-width: 0; }
+.ct-grupo legend { padding: 0 6px; font-size: .78rem; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; color: var(--cor); }
+.ct-grade { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 12px; }
+.ct-campo { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.ct-campo--largo, .ct-tabela { grid-column: 1 / -1; }
+.ct-campo__rotulo { font-size: .85rem; color: var(--suave); }
+.ct-campo__rotulo span { color: var(--erro); }
+.ct-campo__dica { color: var(--suave); font-size: .78rem; line-height: 1.35; }
+.ct-form input, .ct-form select, .ct-form textarea { width: 100%; min-width: 0; font: inherit; font-size: 1rem; color: var(--texto); padding: 10px 12px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; }
+.ct-form textarea { resize: vertical; }
+.ct-campo--erro input, .ct-campo--erro select, .ct-campo--erro textarea, .ct-form [aria-invalid="true"] { border-color: var(--erro); }
+.ct-campo .erro { font-size: .8rem; }
+.ct-moeda { display: flex; align-items: center; border: 1px solid var(--borda); border-radius: 10px; background: #fff; padding-left: 12px; }
+.ct-moeda span { color: var(--suave); font-weight: 600; }
+.ct-form .ct-moeda input { border: 0; background: none; }
+.ct-campo--erro .ct-moeda { border-color: var(--erro); }
+.ct-calc { display: block; padding: 10px 12px; border-radius: 10px; background: var(--cor-clara); color: var(--cor); font-weight: 700; }
+.ct-campo .chips { margin-bottom: 0; flex-wrap: wrap; }
+.ct-tabela { margin: 0; padding: 0; border: 0; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.ct-tabela legend { padding: 0; margin-bottom: 4px; }
+.ct-tabela__linha { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)) 36px; gap: 6px; align-items: center; }
+.ct-tabela__tirar { width: 36px; height: 40px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; color: var(--suave); font-size: 1.1rem; }
+.ct-tabela > .btn { align-self: flex-start; }
+.ct-avisos { margin: 0; padding: 12px 12px 12px 30px; border-radius: 12px; background: #fff7e6; color: #8a4b06; font-size: .88rem; }
+.ct-avisos--erro { background: #fef2f2; color: var(--erro); }
+.ct-acoes { position: sticky; bottom: calc(var(--tab-h) + 8px + env(safe-area-inset-bottom)); display: flex; gap: 8px; justify-content: flex-end; padding: 10px; border-radius: 16px; background: rgba(255, 255, 255, .92); backdrop-filter: blur(8px); box-shadow: 0 2px 12px rgba(18, 27, 69, .12); }
+.ct-acoes .btn:last-child { flex: 1; max-width: 320px; }
+
+.ct-enviar { display: flex; flex-direction: column; gap: 8px; margin-bottom: 16px; }
+.ct-whats { display: flex; align-items: center; justify-content: center; gap: 10px; padding: 15px; font-size: 1.02rem; }
+.ct-whats:not(.btn--sec) { background: #1f9d55; }
+.ct-enviar__mais { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.ct-enviar__mais .btn { padding: 10px 8px; font-size: .9rem; text-decoration: none; }
+.ct-aviso { margin: 0; padding: 10px 12px; border-radius: 12px; background: var(--cor-clara); color: var(--cor); font-size: .88rem; }
+.ct-aviso--ok { background: #e7f6ee; color: var(--ok); }
+.ct-ocupar { font-size: .9rem; }
+.ct-rodape { display: flex; gap: 8px; justify-content: space-between; flex-wrap: wrap; margin-top: 16px; }
+.ct-rodape .btn { text-decoration: none; }
+.ct-excluir { color: var(--erro); background: #fef2f2; }
+
+.ct-folha { overflow-x: auto; margin: 0 -4px; padding: 4px; }
+.contrato-doc { max-width: 760px; margin: 0 auto; padding: 28px 30px 36px; background: #fff; border: 1px solid var(--borda); border-radius: 6px; box-shadow: 0 2px 14px rgba(18, 27, 69, .08); color: #111; font-family: Helvetica, Arial, sans-serif; font-size: .86rem; line-height: 1.5; }
+.contrato-doc__timbre { display: block; height: 36px; margin: 0 auto 8px; }
+.contrato-doc__timbre + * { border-top: 2px solid #1a306b; padding-top: 14px; }
+.contrato-doc__titulo { margin: 14px 0 10px; text-align: center; font-size: 1rem; letter-spacing: .02em; }
+.contrato-doc__sub { margin: 16px 0 6px; font-size: .9rem; }
+.contrato-doc__p { margin: 0 0 8px; text-align: justify; }
+.contrato-doc__p--centro { text-align: center; }
+.contrato-doc__p--direita { text-align: right; }
+.contrato-doc__lista { margin: 0 0 8px; padding-left: 1.3em; }
+.contrato-doc__lista li { margin-bottom: 3px; text-align: justify; }
+.contrato-doc__lista li.sem-marca { list-style: none; margin-left: -1.3em; }
+.contrato-doc__quadro, .contrato-doc__tabela { width: 100%; border-collapse: collapse; margin: 6px 0 12px; font-size: .82rem; }
+.contrato-doc__quadro th, .contrato-doc__quadro td, .contrato-doc__tabela th, .contrato-doc__tabela td { border: 1px solid #9aa3b2; padding: 4px 7px; vertical-align: top; text-align: left; }
+.contrato-doc__quadro .cab { background: #1a306b; color: #fff; }
+.contrato-doc__quadro .n { width: 2em; text-align: center; background: #f0f2f6; }
+.contrato-doc__quadro .r { width: 32%; background: #f0f2f6; font-weight: 600; }
+.contrato-doc__tabela th { background: #f0f2f6; text-align: center; }
+.contrato-doc__tabela td { text-align: center; }
+.contrato-doc__assinaturas { display: grid; grid-template-columns: 1fr 1fr; gap: 34px 24px; margin-top: 30px; text-align: center; font-size: .8rem; }
+.contrato-doc__assinaturas div { display: flex; flex-direction: column; gap: 2px; }
+.contrato-doc__assinaturas .linha { display: block; border-top: 1px solid #111; margin-bottom: 4px; }
+.contrato-doc__assinaturas small { color: #444; }
+.contrato-doc__quebra { border: 0; border-top: 1px dashed var(--borda); margin: 18px 0; }
+@media (max-width: 520px) {
+  .contrato-doc { padding: 18px 14px 24px; font-size: .8rem; }
+  .contrato-doc__assinaturas { grid-template-columns: 1fr; }
+}

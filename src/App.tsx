@@ -13,6 +13,10 @@ import { Calendario } from './pages/Calendario'
 import { Vistoria } from './pages/Vistoria'
 import { Vistorias } from './pages/Vistorias'
 import { VistoriaNova } from './pages/VistoriaNova'
+import { ContratoDetalhe } from './pages/contratos/ContratoDetalhe'
+import { ContratoEditar } from './pages/contratos/ContratoEditar'
+import { ContratoNovo } from './pages/contratos/ContratoNovo'
+import { Contratos } from './pages/contratos/Contratos'
 import { OsDetalhe } from './pages/os/OsDetalhe'
 import { OsLista } from './pages/os/OsLista'
 import { OsNova } from './pages/os/OsNova'
@@ -56,6 +60,10 @@ export default function App() {
         <Route path="gravar" element={<Gravar />} />
         <Route path="novo" element={<Navigate to="/gravar" replace />} />
         <Route path="apartamentos" element={<Apartamentos />} />
+        <Route path="contratos" element={<Contratos />} />
+        <Route path="contratos/novo" element={<ContratoNovo />} />
+        <Route path="contratos/:id" element={<ContratoDetalhe />} />
+        <Route path="contratos/:id/editar" element={<ContratoEditar />} />
         <Route path="vistorias" element={<Vistorias />} />
         <Route path="vistorias/nova" element={<VistoriaNova />} />
         <Route path="vistorias/:id" element={<Vistoria />} />

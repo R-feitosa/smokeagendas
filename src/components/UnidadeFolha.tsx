@@ -4,7 +4,7 @@ import { nomeUnidade, rotuloStatus } from '../lib/apartamentos'
 import { listarOSDaUnidade } from '../lib/os'
 import { dataCurta, hora, tempoDesde } from '../lib/datas'
 import type { OrdemServico, Predio, StatusUnidade, Unidade } from '../lib/types'
-import { IconeFerramenta, IconePrancheta } from './Icones'
+import { IconeDocumento, IconeFerramenta, IconePrancheta } from './Icones'
 
 type Props = {
   predio: Predio
@@ -193,6 +193,9 @@ export function UnidadeFolha({ predio, unidade, onMudar, onFechar, onVistoria }:
           </Link>
           <Link to={`/vistorias/nova?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
             <IconePrancheta /> Vistoria básica (fotos e estado)
+          </Link>
+          <Link to={`/contratos/novo?unidade=${unidade.id}`} className="btn btn--sec btn--icone folha__os-abrir">
+            <IconeDocumento /> Fazer contrato
           </Link>
         </div>
 
