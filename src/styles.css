@@ -718,8 +718,6 @@ a.painel__card:active, .painel__atalho:active { transform: scale(.98); }
 @media (min-width: 960px) {
   .painel__blocos { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); column-gap: 24px; }
   .painel__blocos .painel__grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .painel__bloco:last-child { grid-column: 1 / -1; }
-  .painel__bloco:last-child .painel__grade { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 /* ---------- OS básica: formulário, fotos, fechar, arquivo ---------- */
