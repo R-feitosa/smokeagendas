@@ -1189,3 +1189,9 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 .outros-dias { display: grid; gap: 2px; padding: 4px 14px 8px; }
 .outros-dias legend { margin-bottom: 0; }
 .outros-dias__item { margin: 0 !important; min-height: 40px; }
+/* calendário: botão de adicionar à mão */
+.cal__topo { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.cal__topo h2 { margin-bottom: 0; }
+.cal__novo { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 10px 16px; font-weight: 700; }
+.cal__novo span { font-size: 1.25rem; line-height: 1; }
+.cal__topo + .segmentado { margin-top: 12px; }

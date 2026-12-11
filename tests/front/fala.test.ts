@@ -33,3 +33,10 @@ test('outros dias no mesmo mês e hora, sem o próprio nem os que já passaram',
   assert.deepEqual(outrosDiasDoMes(local(2027, 2, 11).toISOString(), [11, 30], agora), []) // 30/02 não existe
   assert.deepEqual(outrosDiasDoMes(local(2026, 12, 20).toISOString(), [5, 20], agora), []) // 05/12 já passou
 })
+
+import { inicioSugerido } from '../../src/lib/datas.ts'
+
+test('novo compromisso à mão: hoje → próxima hora cheia; outro dia → 09:00', () => {
+  assert.equal(inicioSugerido(local(2026, 12, 11, 0), local(2026, 12, 11, 14, 20)).getTime(), local(2026, 12, 11, 15).getTime())
+  assert.equal(inicioSugerido(local(2026, 12, 18, 0), local(2026, 12, 11, 14, 20)).getTime(), local(2026, 12, 18, 9).getTime())
+})

@@ -117,3 +117,16 @@ export function rotuloSemana(d: Date): string {
     ? `${ini.getDate()} a ${fim.getDate()} de ${mes(fim)}`
     : `${ini.getDate()} de ${mes(ini)} a ${fim.getDate()} de ${mes(fim)}`
 }
+
+/**
+ * Horário sugerido para um compromisso novo no dia escolhido:
+ * hoje → próxima hora cheia (ex.: 14:20 → 15:00); outro dia → 09:00.
+ */
+export function inicioSugerido(dia: Date, agora = new Date()): Date {
+  const d = new Date(dia.getFullYear(), dia.getMonth(), dia.getDate(), 9, 0, 0, 0)
+  if (d.toDateString() !== agora.toDateString()) return d
+  const prox = new Date(agora)
+  prox.setMinutes(0, 0, 0)
+  prox.setHours(prox.getHours() + 1)
+  return prox
+}

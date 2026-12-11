@@ -3,6 +3,7 @@ import { useSearchParams } from 'react-router-dom'
 import { EventCard } from '../components/EventCard'
 import { FiltroDono } from '../components/FiltroDono'
 import { FiltroTipo, useFiltroTipo } from '../components/FiltroTipo'
+import { NovoEvento } from '../components/NovoEvento'
 import { aplicarFiltroTipo, idsEmConflito } from '../lib/auditorio'
 import { useEquipe, useFiltroDono } from '../lib/equipe'
 import { concluirEvento, excluirEvento, listarEventos, listarPrevistas } from '../lib/api'
@@ -53,6 +54,7 @@ export function Calendario() {
   const equipe = useEquipe()
   const { filtro, setFiltro, aplicar } = useFiltroDono()
   const { filtro: filtroTipo, setFiltro: setFiltroTipo } = useFiltroTipo()
+  const [novo, setNovo] = useState(false)
 
   useEffect(() => {
     if (params.get('tipo') === 'auditorio') setFiltroTipo('auditorio')
@@ -161,7 +163,20 @@ export function Calendario() {
 
   return (
     <section>
-      <h2>Calendário</h2>
+      <div className="cal__topo">
+        <h2>Calendário</h2>
+        <button type="button" className="btn cal__novo" onClick={() => setNovo(true)} aria-label="Adicionar compromisso à mão">
+          <span aria-hidden="true">+</span> Novo
+        </button>
+      </div>
+      {novo && (
+        <NovoEvento
+          dia={dia}
+          tipo={filtroTipo === 'auditorio' ? 'auditorio' : 'compromisso'}
+          onCriado={carregar}
+          onFechar={() => setNovo(false)}
+        />
+      )}
 
       <div className="segmentado" role="group" aria-label="Período">
         {MODOS.map(([m, rotulo]) => (
