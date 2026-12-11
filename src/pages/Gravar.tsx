@@ -8,6 +8,7 @@ import { criarEvento, listarPredios, processarAudio } from '../lib/api'
 import { interpretarComando, type ComandoApartamento } from '../lib/comandoApartamento'
 import { detectarResponsavel, useEquipe } from '../lib/equipe'
 import { tipoDaFala } from '../lib/auditorio'
+import { falaPedeRepeticao } from '../lib/fala'
 import type { Rascunho } from '../lib/types'
 
 type Etapa = 'gravar' | 'processando' | 'confirmar' | 'apartamento'
@@ -46,7 +47,13 @@ export function Gravar() {
     const predios = listarPredios().catch(() => [])
     try {
       const r = await processarAudio(blob)
-      setRascunho({ ...r, responsavel: detectarResponsavel(r.transcricao, equipe), tipo: tipoDaFala(r.transcricao) })
+      setRascunho({
+        ...r,
+        // a IA às vezes inventa repetição: só vale se a fala pedir ("todo mês", "toda segunda"…)
+        recorrencia: falaPedeRepeticao(r.transcricao) ? r.recorrencia : null,
+        responsavel: detectarResponsavel(r.transcricao, equipe),
+        tipo: tipoDaFala(r.transcricao),
+      })
       const cmd = interpretarComando(r.transcricao, await predios)
       setComando(cmd)
       setEtapa(cmd ? 'apartamento' : 'confirmar')
@@ -56,11 +63,15 @@ export function Gravar() {
     }
   }
 
-  async function salvar(r: Rascunho) {
+  async function salvar(r: Rascunho, extras: string[] = []) {
     setSalvando(true)
     setErro(null)
     try {
       await criarEvento(r)
+      // outros dias citados ("dias 11 e 25"): mesma hora e duração
+      const dur = r.fim ? new Date(r.fim).getTime() - new Date(r.inicio).getTime() : null
+      for (const ini of extras)
+        await criarEvento({ ...r, inicio: ini, fim: dur != null ? new Date(new Date(ini).getTime() + dur).toISOString() : null })
       navigate('/')
     } catch {
       setErro('Não foi possível salvar. Tente de novo.')

@@ -5,6 +5,7 @@ import { useEquipe } from '../lib/equipe'
 import { listarAuditorioEntre } from '../lib/api'
 import { conflitos, dataDoEvento, DURACAO_PADRAO_MIN, DURACOES_MIN, duracaoMin, faixaHorario, fimPorDuracao, rotuloDuracao } from '../lib/auditorio'
 import type { Evento } from '../lib/types'
+import { diasCitados, mesmoDiaNoFuturo, outrosDiasDoMes } from '../lib/fala'
 
 const ANTECEDENCIAS = [0, 5, 10, 15, 30, 60, 120, 1440]
 
@@ -16,7 +17,8 @@ function opcoesAntecedencia(atual: number) {
 type Props = {
   rascunho: Rascunho
   salvando: boolean
-  onSalvar: (r: Rascunho) => void
+  /** extras = inícios (ISO) dos outros dias citados na fala ("dias 11 e 25"), um evento para cada */
+  onSalvar: (r: Rascunho, extras?: string[]) => void
   onDescartar: () => void
   /** textos dos botões (na edição: "Salvar alterações" / "Cancelar") */
   rotuloSalvar?: string
@@ -40,10 +42,17 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
     rascunho.fim ? duracaoMin({ inicio: rascunho.inicio, fim: rascunho.fim }) : DURACAO_PADRAO_MIN,
   )
   const [choques, setChoques] = useState<Evento[]>([])
+  const [desmarcados, setDesmarcados] = useState<Set<string>>(new Set())
   const equipe = useEquipe()
   const auditorio = tipo === 'auditorio'
   const inicioIso = inicio ? deInput(inicio) : null
   const fimIso = inicioIso ? fimPorDuracao(inicioIso, duracao) : null
+  // data no passado (a IA às vezes erra o ano): oferece o mesmo dia no futuro
+  const passou = !!inicioIso && new Date(inicioIso) < new Date()
+  const noFuturo = passou && inicioIso ? mesmoDiaNoFuturo(inicioIso) : null
+  // "dias 11 e 25": um evento para cada dia citado (só ao gravar, não na edição)
+  const outros = !eventoId && inicioIso ? outrosDiasDoMes(inicioIso, diasCitados(rascunho.transcricao)) : []
+  const extras = outros.filter((x) => !desmarcados.has(x))
 
   // choque de horário no auditório: confere a cada mudança de horário/duração
   useEffect(() => {
@@ -76,7 +85,7 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
           recorrencia,
           responsavel: responsavel || null,
           tipo,
-        })
+        }, extras)
       }}
     >
       {rascunho.transcricao && <blockquote className="transcricao">“{rascunho.transcricao}”</blockquote>}
@@ -113,6 +122,40 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
         Quando
         <input type="datetime-local" value={inicio} onChange={(e) => setInicio(e.target.value)} required />
       </label>
+
+      {passou && (
+        <div className="aviso-data" role="alert">
+          <strong>Essa data já passou — confira o dia e o ano.</strong>
+          {noFuturo && (
+            <button type="button" className="btn btn--sec" onClick={() => setInicio(paraInput(noFuturo))}>
+              Mudar para {new Date(noFuturo).toLocaleDateString('pt-BR')}
+            </button>
+          )}
+        </div>
+      )}
+
+      {outros.length > 0 && (
+        <fieldset className="outros-dias">
+          <legend>A fala cita outros dias. Criar também em:</legend>
+          {outros.map((x) => (
+            <label key={x} className="outros-dias__item">
+              <input
+                type="checkbox"
+                checked={!desmarcados.has(x)}
+                onChange={(e) =>
+                  setDesmarcados((d) => {
+                    const n = new Set(d)
+                    if (e.target.checked) n.delete(x)
+                    else n.add(x)
+                    return n
+                  })
+                }
+              />
+              {dataDoEvento(x)}
+            </label>
+          ))}
+        </fieldset>
+      )}
 
       {auditorio && (
         <label>
@@ -175,7 +218,13 @@ export function ConfirmEvento({ rascunho, salvando, onSalvar, onDescartar, rotul
           {rotuloDescartar}
         </button>
         <button type="submit" className="btn" disabled={salvando}>
-          {salvando ? 'Salvando…' : auditorio && choques.length ? 'Salvar mesmo assim' : rotuloSalvar}
+          {salvando
+            ? 'Salvando…'
+            : auditorio && choques.length
+              ? 'Salvar mesmo assim'
+              : extras.length
+                ? `Salvar ${extras.length + 1} eventos`
+                : rotuloSalvar}
         </button>
       </div>
     </form>

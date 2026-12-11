@@ -1178,3 +1178,14 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 .obra__barra { height: 4px; }
 .obra__barra i { background: #fff; box-shadow: none; }
 .obra__dica { font-size: .8125rem; color: rgba(255, 255, 255, .6); }
+/* conferência da fala: data passada e outros dias citados */
+.aviso-data { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; padding: 12px 14px; border: 1px solid #f6d7a7; border-left: 4px solid #d97706; border-radius: 12px; background: #fffbeb; color: #78350f; }
+.aviso-data strong { font-size: .92rem; }
+.aviso-data .btn { padding: 8px 12px; font-size: .88rem; }
+.outros-dias { margin: 0; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 12px; background: #fff; }
+.outros-dias legend { padding: 0 4px; font-size: .85rem; font-weight: 600; color: var(--suave); }
+.outros-dias__item { display: flex !important; flex-direction: row !important; align-items: center; gap: 10px; padding: 6px 0; font-weight: 600; }
+.outros-dias__item input { width: 20px; height: 20px; margin: 0; accent-color: var(--cor); }
+.outros-dias { display: grid; gap: 2px; padding: 4px 14px 8px; }
+.outros-dias legend { margin-bottom: 0; }
+.outros-dias__item { margin: 0 !important; min-height: 40px; }
