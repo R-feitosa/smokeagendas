@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type FormEvent } from 'react'
 import { Link, Navigate } from 'react-router-dom'
 import { IconeMais } from '../components/Icones'
-import { SubAbasImoveis } from '../components/SubAbasImoveis'
 import { useTemEstoque } from '../hooks/useTemEstoque'
 import {
   ajustarContagem,
@@ -52,14 +51,13 @@ export function Estoque() {
     return q ? base.filter((i) => semAcento(`${i.nome} ${i.local ?? ''}`).includes(q)) : base
   }, [itens, busca])
 
-  if (acesso === false) return <Navigate to="/apartamentos" replace />
+  if (acesso === false) return <Navigate to="/" replace />
   if (acesso === null) return <p className="vazio">Carregando…</p>
 
   const baixos = (itens ?? []).filter((i) => estoqueBaixo(i) || i.quantidade === 0).length
 
   return (
     <section className="estoque">
-      <SubAbasImoveis atual="estoque" />
       <div className="estoque__topo">
         <div>
           <h2>Estoque</h2>

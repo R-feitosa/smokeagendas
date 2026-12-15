@@ -5,6 +5,7 @@ import { Fumaca, type FumacaHandle } from './Fumaca'
 import { CHAMINE, Marca } from './Marca'
 import { IconeMic } from './Recorder'
 import { ultimaSubAba } from './SubAbasServicos'
+import { useTemEstoque } from '../hooks/useTemEstoque'
 
 // ícones de traço, na cor do texto da aba (combinam com a marca, ao contrário dos emojis)
 const tracos = { width: 22, height: 22, viewBox: '0 0 24 24', fill: 'none', stroke: 'currentColor', strokeWidth: 1.8, strokeLinecap: 'round' as const, strokeLinejoin: 'round' as const, 'aria-hidden': true }
@@ -28,6 +29,12 @@ const IconeApartamentos = () => (
     <path d="M8.5 9h.01M12 9h.01M15.5 9h.01M8.5 12.5h.01M12 12.5h.01M15.5 12.5h.01" strokeWidth={2.4} />
   </svg>
 )
+const IconeEstoque = () => (
+  <svg {...tracos}>
+    <path d="M12 3.5 20 7.5v9L12 20.5 4 16.5v-9L12 3.5Z" />
+    <path d="M4 7.5 12 11.5l8-4M12 11.5v9M8 5.5l8 4" />
+  </svg>
+)
 const IconeVistoria = () => (
   <svg {...tracos}>
     <rect x="5" y="4" width="14" height="17" rx="2.5" />
@@ -38,10 +45,11 @@ const IconeVistoria = () => (
 export function Layout() {
   const icone = useRef<SVGSVGElement>(null)
   const fumaca = useRef<FumacaHandle>(null)
+  const temEstoque = useTemEstoque()
   const { pathname, hash } = useLocation()
   // Visão geral também abrange Ajustes (saiu da barra); Vistoria/OS cobre as duas listas
   const geral = pathname === '/' || pathname.startsWith('/ajustes')
-  const imoveis = pathname.startsWith('/apartamentos') || pathname.startsWith('/contratos') || pathname.startsWith('/estoque')
+  const imoveis = pathname.startsWith('/apartamentos') || pathname.startsWith('/contratos')
   const servicos = pathname.startsWith('/vistorias') || pathname.startsWith('/os')
 
   // cada tela abre no topo (sem isso herdava a rolagem da anterior); #âncora fica com a própria tela
@@ -101,6 +109,14 @@ export function Layout() {
           </span>
           Vistoria/OS
         </NavLink>
+        {temEstoque && (
+          <NavLink to="/estoque">
+            <span>
+              <IconeEstoque />
+            </span>
+            Estoque
+          </NavLink>
+        )}
       </nav>
     </div>
   )

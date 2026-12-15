@@ -1197,7 +1197,6 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 .cal__topo + .segmentado { margin-top: 12px; }
 
 /* ---------- Estoque (0025) ---------- */
-.subabas--3 { grid-template-columns: 1fr 1fr 1fr; }
 .estoque__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
 .estoque__topo h2 { margin-bottom: 2px; }
 .estoque__topo .btn { flex: none; }
