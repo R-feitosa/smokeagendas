@@ -10,6 +10,7 @@ import { Gravar } from './pages/Gravar'
 import { Hoje } from './pages/Hoje'
 import { Login } from './pages/Login'
 import { Calendario } from './pages/Calendario'
+import { Estoque } from './pages/Estoque'
 import { Vistoria } from './pages/Vistoria'
 import { Vistorias } from './pages/Vistorias'
 import { VistoriaNova } from './pages/VistoriaNova'
@@ -61,6 +62,7 @@ export default function App() {
         <Route path="novo" element={<Navigate to="/gravar" replace />} />
         <Route path="apartamentos" element={<Apartamentos />} />
         <Route path="contratos" element={<Contratos />} />
+        <Route path="estoque" element={<Estoque />} />
         <Route path="contratos/novo" element={<ContratoNovo />} />
         <Route path="contratos/:id" element={<ContratoDetalhe />} />
         <Route path="contratos/:id/editar" element={<ContratoEditar />} />

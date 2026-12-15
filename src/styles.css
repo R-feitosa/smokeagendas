@@ -1195,3 +1195,40 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 .cal__novo { display: inline-flex; align-items: center; gap: 6px; width: auto; padding: 10px 16px; font-weight: 700; }
 .cal__novo span { font-size: 1.25rem; line-height: 1; }
 .cal__topo + .segmentado { margin-top: 12px; }
+
+/* ---------- Estoque (0025) ---------- */
+.subabas--3 { grid-template-columns: 1fr 1fr 1fr; }
+.estoque__topo { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.estoque__topo h2 { margin-bottom: 2px; }
+.estoque__topo .btn { flex: none; }
+.estoque__alerta { color: #b45309; font-weight: 600; }
+.estoque__lista { list-style: none; margin: 12px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.estoque__item { display: flex; width: 100%; align-items: center; justify-content: space-between; gap: 12px; padding: 12px 14px; border: 1px solid var(--borda); border-radius: 14px; background: #fff; color: var(--texto); font: inherit; text-align: left; }
+.estoque__item:active { transform: scale(.99); }
+.estoque__nome { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.estoque__nome strong { overflow-wrap: anywhere; }
+.estoque__nome small { color: var(--suave); font-size: .8rem; }
+.estoque__saldo { display: flex; flex-direction: column; align-items: flex-end; flex: none; font-weight: 700; font-variant-numeric: tabular-nums; }
+.estoque__saldo small { font-size: .72rem; font-weight: 600; text-transform: uppercase; letter-spacing: .04em; }
+.estoque__saldo--baixo { color: #b45309; }
+.estoque__saldo--zero { color: #b42318; }
+.estoque__acoes { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+.estoque__acoes .btn { padding-inline: 6px; }
+.estoque__hist-titulo { margin: 18px 0 6px; font-size: .95rem; }
+.estoque__hist { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; }
+.estoque__mov { display: flex; flex-direction: column; gap: 2px; padding: 8px 0 8px 10px; border-left: 3px solid var(--borda); font-size: .9rem; }
+.estoque__mov small { color: var(--suave); font-size: .78rem; }
+.estoque__mov--entrada { border-color: #1f9d55; }
+.estoque__mov--uso { border-color: var(--cor); }
+.estoque__mov--ajuste { border-color: #b45309; }
+.estoque__duas { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; }
+.estoque__tirar { align-self: center; border: 0; background: none; color: #b42318; font: inherit; font-size: .88rem; text-decoration: underline; padding: 6px; }
+.uso-estoque__lista { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.uso-estoque__lista li { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 8px 10px; border-radius: 10px; background: var(--cor-clara); }
+.uso-estoque__lista li small { color: var(--suave); font-size: .75rem; margin-left: 4px; }
+.uso-estoque__lista .os-basica__tirar { position: static; flex: none; }
+.uso-estoque__qtd { margin-left: auto; font-weight: 700; font-variant-numeric: tabular-nums; }
+.uso-estoque__novo { display: grid; grid-template-columns: 1fr 72px auto; gap: 8px; align-items: end; margin-top: 8px; }
+.uso-estoque__novo label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--suave); min-width: 0; }
+.uso-estoque__novo select, .uso-estoque__novo input { font: inherit; font-size: 1rem; color: var(--texto); padding: 10px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; width: 100%; min-width: 0; }
+.uso-estoque__novo .btn { margin: 0; }

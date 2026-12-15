@@ -41,7 +41,7 @@ export function Layout() {
   const { pathname, hash } = useLocation()
   // Visão geral também abrange Ajustes (saiu da barra); Vistoria/OS cobre as duas listas
   const geral = pathname === '/' || pathname.startsWith('/ajustes')
-  const imoveis = pathname.startsWith('/apartamentos') || pathname.startsWith('/contratos')
+  const imoveis = pathname.startsWith('/apartamentos') || pathname.startsWith('/contratos') || pathname.startsWith('/estoque')
   const servicos = pathname.startsWith('/vistorias') || pathname.startsWith('/os')
 
   // cada tela abre no topo (sem isso herdava a rolagem da anterior); #âncora fica com a própria tela

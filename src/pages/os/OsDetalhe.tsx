@@ -2,6 +2,7 @@ import { useCallback, useEffect, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import { BotoesFoto } from '../../components/BotoesFoto'
 import { gastosProntos, PerguntaGastos, ResumoGastos, type RespostaGastos } from '../../components/OsGastos'
+import { UsoEstoque } from '../../components/UsoEstoque'
 import { escolhaParaCampos, SeletorApartamento, valorDaOS } from '../../components/SeletorApartamento'
 import { enviarFoto, excluirFoto, listarFotos, listarHistorico, mudarStatus, obterOS, ROTULO_STATUS, descreverHistorico, vincularImovel } from '../../lib/os'
 import type { FotoOS, HistoricoOS, MomentoFoto, OrdemServico } from '../../lib/types'
@@ -185,6 +186,8 @@ export function OsDetalhe() {
         onAnexar={(a) => anexar('antes', a)}
         onRemover={remover}
       />
+
+      <UsoEstoque destino={{ os_id: os.id }} travada={travada} />
 
       {fechada ? (
         <>

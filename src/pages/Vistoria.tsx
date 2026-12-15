@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { DocumentoPronto } from '../components/DocumentoPronto'
 import { FotosVistoria } from '../components/FotosVistoria'
+import { UsoEstoque } from '../components/UsoEstoque'
 import { concluirVistoria, obterVistoria, salvarVistoria, type CamposVistoria, type VistoriaComUnidade } from '../lib/api'
 import {
   AVALIACOES,
@@ -190,6 +191,8 @@ export function Vistoria() {
           <FotosVistoria vistoriaId={v.id} travada={travada} onQuantidade={setNFotos} dica="Fotografe cada cômodo como está agora. Toque no lápis para dizer qual é o cômodo." />
         </div>
 
+        <UsoEstoque destino={{ vistoria_id: v.id }} travada={travada} />
+
         {!travada && (
           <div className="vist__fim">
             {avisoFaltando}
@@ -377,6 +380,8 @@ export function Vistoria() {
           dica="Fotos de como o imóvel estava (cômodos, avarias). Elas entram no documento da vistoria."
         />
       </fieldset>
+
+      <UsoEstoque destino={{ vistoria_id: v.id }} travada={travada} />
 
       <fieldset className="vist__secao">
         <legend>{modelo.secoes.length + 3} Declaração</legend>
