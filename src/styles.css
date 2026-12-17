@@ -1231,3 +1231,7 @@ a.painel__card:active, .painel__atalho:active, .ct-molde:active, .vist-item:acti
 .uso-estoque__novo label { display: flex; flex-direction: column; gap: 4px; font-size: .82rem; color: var(--suave); min-width: 0; }
 .uso-estoque__novo select, .uso-estoque__novo input { font: inherit; font-size: 1rem; color: var(--texto); padding: 10px; border: 1px solid var(--borda); border-radius: 10px; background: #fff; width: 100%; min-width: 0; }
 .uso-estoque__novo .btn { margin: 0; }
+.ct-pronto { display: flex; flex-direction: column; gap: 8px; margin-top: 12px; }
+.ct-pronto .ok { margin: 0; }
+.pronto__erro { display: flex; flex-direction: column; gap: 10px; }
+.pronto__erro .erro { margin: 0; }

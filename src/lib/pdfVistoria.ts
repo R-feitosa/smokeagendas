@@ -5,15 +5,49 @@
  */
 export type ArquivoVistoria = { arquivo: File; paginas: string[] }
 
-export async function gerarArquivoPdf(ficha: HTMLElement, nome: string): Promise<ArquivoVistoria> {
+/** Tempo máximo para montar o PDF: passou disso, a tela mostra o erro em vez de girar para sempre. */
+export const LIMITE_PDF_MS = 60_000
+
+/** Rejeita se a promessa não terminar no prazo (o trabalho continua, mas a tela já sabe que falhou). */
+export function comPrazo<T>(p: Promise<T>, ms: number, msg = 'Tempo esgotado'): Promise<T> {
+  return new Promise<T>((ok, falha) => {
+    const t = setTimeout(() => falha(new Error(msg)), ms)
+    p.then(
+      (v) => {
+        clearTimeout(t)
+        ok(v)
+      },
+      (e) => {
+        clearTimeout(t)
+        falha(e)
+      },
+    )
+  })
+}
+
+export function gerarArquivoPdf(ficha: HTMLElement, nome: string): Promise<ArquivoVistoria> {
+  return comPrazo(montarPdf(ficha, nome), LIMITE_PDF_MS, 'O PDF demorou demais para ficar pronto')
+}
+
+async function montarPdf(ficha: HTMLElement, nome: string): Promise<ArquivoVistoria> {
   const [{ default: html2canvas }, { jsPDF }] = await Promise.all([import('html2canvas'), import('jspdf')])
-  await document.fonts?.ready // logo em Cinzel: espera a fonte para não sair com a fonte padrão
+  // logo em Cinzel: espera a fonte, mas não para sempre (no iPhone o "ready" às vezes demora)
+  await comPrazo(document.fonts?.ready ?? Promise.resolve(), 5_000).catch(() => undefined)
 
   const pdf = new jsPDF({ unit: 'mm', format: 'a4', orientation: 'portrait', compress: true })
   const paginas: string[] = []
   const folhas = Array.from(ficha.querySelectorAll<HTMLElement>('.doc__pagina'))
   for (const [i, folha] of folhas.entries()) {
-    const canvas = await html2canvas(folha, { scale: 2, backgroundColor: '#ffffff', useCORS: true, logging: false })
+    const canvas = await html2canvas(folha, {
+      scale: 2,
+      backgroundColor: '#ffffff',
+      useCORS: true,
+      logging: false,
+      // O html2canvas copia a PÁGINA INTEIRA e, no iPhone/Safari, espera TODAS as imagens da cópia
+      // carregarem. As miniaturas da tela (loading="lazy") nunca carregam na cópia escondida e o
+      // documento ficava "Gerando…" para sempre. A ficha só usa as próprias imagens: as outras ficam fora.
+      ignoreElements: (el) => el.tagName === 'IMG' && !ficha.contains(el),
+    })
     const imagem = canvas.toDataURL('image/jpeg', 0.9)
     paginas.push(imagem)
     if (i > 0) pdf.addPage()

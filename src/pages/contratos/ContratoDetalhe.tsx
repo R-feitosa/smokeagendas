@@ -27,6 +27,9 @@ export function ContratoDetalhe() {
   const [ocupado, setOcupado] = useState<'agora' | 'erro' | null>(null)
   const [fazendo, setFazendo] = useState<'whats' | 'pdf' | 'word' | 'excluir' | 'ocupar' | null>(null)
   const [aviso, setAviso] = useState<string | null>(null)
+  // iPhone: o "Compartilhar" só abre logo depois de um toque; se gerar o PDF demorou, guardamos o
+  // arquivo e pedimos um segundo toque (sem gerar de novo)
+  const [pdfPronto, setPdfPronto] = useState<File | null>(null)
 
   useEffect(() => {
     obterContrato(id)
@@ -56,15 +59,42 @@ export function ContratoDetalhe() {
   const primeiroNome = campoNome ? textoDoCampo(ctx, campoNome.chave).trim().split(/\s+/)[0] : ''
   const mensagem = `Olá${primeiroNome ? `, ${primeiroNome}` : ''}! Segue o contrato (${c.modelo.nome}) para conferência e assinatura. Qualquer dúvida, estamos à disposição. Feitosa Participações Imobiliárias`
 
+  async function marcarComoEnviado() {
+    await marcarEnviado(c.id).catch(() => undefined)
+    setContrato({ ...c, enviado_em: new Date().toISOString() })
+  }
+
+  /** Segundo toque (iPhone): o PDF já está pronto, só abre o Compartilhar. */
+  async function enviarPronto(arquivo: File) {
+    setAviso(null)
+    try {
+      if (await enviar(arquivo, mensagem)) {
+        setPdfPronto(null)
+        await marcarComoEnviado()
+      }
+    } catch {
+      baixar(arquivo)
+      setPdfPronto(null)
+      setAviso('Este aparelho não abriu o compartilhamento: o PDF foi baixado. Anexe no WhatsApp (clipe › Documento).')
+    }
+  }
+
   async function whats() {
     setFazendo('whats')
     setAviso(null)
+    setPdfPronto(null)
     try {
       const arquivo = await gerarPdf(doc, c.titulo)
       let foi = false
       if (podeEnviarArquivo(arquivo)) {
         // celular: abre o "Compartilhar" com o PDF anexado; a pessoa escolhe o WhatsApp e o contato
-        foi = await enviar(arquivo, mensagem)
+        try {
+          foi = await enviar(arquivo, mensagem)
+        } catch (e) {
+          if ((e as Error)?.name !== 'NotAllowedError') throw e
+          setPdfPronto(arquivo) // iPhone recusou abrir sem um toque novo
+          return
+        }
       } else {
         // computador: baixa o PDF e abre a conversa no WhatsApp; é só arrastar o arquivo
         baixar(arquivo)
@@ -72,10 +102,7 @@ export function ContratoDetalhe() {
         setAviso('O PDF foi baixado. No WhatsApp que abriu, anexe o arquivo (clipe › Documento) e envie.')
         foi = true
       }
-      if (foi) {
-        await marcarEnviado(c.id).catch(() => undefined)
-        setContrato({ ...c, enviado_em: new Date().toISOString() })
-      }
+      if (foi) await marcarComoEnviado()
     } catch {
       setAviso('Não foi possível gerar o PDF. Tente de novo.')
     } finally {
@@ -147,7 +174,15 @@ export function ContratoDetalhe() {
             <IconeLapis /> Corrigir
           </Link>
         </div>
-        {aviso && (
+        {pdfPronto && (
+          <div className="ct-pronto">
+            <p className="ok">PDF pronto. Toque para escolher o WhatsApp e o contato.</p>
+            <button type="button" className="btn ct-whats" onClick={() => enviarPronto(pdfPronto)}>
+              <IconeWhats /> Enviar o PDF agora
+            </button>
+          </div>
+        )}
+                {aviso && (
           <p className="ct-aviso" role="status">
             {aviso}
           </p>

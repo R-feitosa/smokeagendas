@@ -66,7 +66,8 @@ export async function fotosParaDocumento(vistoriaId: string): Promise<(FotoVisto
     fotos.map(async (f) => {
       try {
         if (!f.url) return null
-        const bmp = await createImageBitmap(await (await fetch(f.url)).blob())
+        // foto que não chega em 15 s fica de fora (antes o documento esperava para sempre)
+        const bmp = await createImageBitmap(await (await fetch(f.url, { signal: AbortSignal.timeout(15_000) })).blob())
         const k = Math.min(1, 1000 / Math.max(bmp.width, bmp.height))
         const c = document.createElement('canvas')
         c.width = Math.round(bmp.width * k)

@@ -10,7 +10,7 @@ type Img = { dataUrl: string; w: number; h: number }
 async function carregarImagem(url: string | undefined | null, max = 900, formato: 'jpeg' | 'png' = 'jpeg'): Promise<Img | null> {
   if (!url) return null
   try {
-    const blob = await (await fetch(url)).blob()
+    const blob = await (await fetch(url, { signal: AbortSignal.timeout(15_000) })).blob() // sem resposta em 15 s: PDF sai sem a foto
     const bmp = await createImageBitmap(blob)
     const k = Math.min(1, max / Math.max(bmp.width, bmp.height))
     const c = document.createElement('canvas')
@@ -221,6 +221,8 @@ export async function entregarPdf(blob: Blob, nomeArquivo: string): Promise<void
   const a = document.createElement('a')
   a.href = url
   a.download = nomeArquivo
+  document.body.appendChild(a) // Safari do iPhone só baixa link que está na página
   a.click()
+  a.remove()
   setTimeout(() => URL.revokeObjectURL(url), 10_000)
 }

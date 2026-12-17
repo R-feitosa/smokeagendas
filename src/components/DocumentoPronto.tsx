@@ -15,6 +15,7 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
   const ficha = useRef<HTMLDivElement>(null)
   const [estado, setEstado] = useState<Estado>({ fase: 'gerando' })
   const [aviso, setAviso] = useState<string | null>(null)
+  const [tentativa, setTentativa] = useState(0)
   const tipoNome = ehBasica(v) ? rotuloTipo(v.tipo).toLowerCase() : 'saída'
   const nome = `Vistoria de ${tipoNome} - ${unidadeNoDocumento(v.predio_nome, v.numero, v.tipo_unidade)} - ${dataBr(v.data_vistoria).replace(/\//g, '-')}`
   // fotos embutidas na ficha; null = ainda carregando
@@ -47,7 +48,7 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
       vivo = false
       window.clearTimeout(t)
     }
-  }, [v.id, nome, fotos])
+  }, [v.id, nome, fotos, tentativa])
 
   async function aoEnviar(pdf: ArquivoVistoria) {
     setAviso(null)
@@ -74,7 +75,24 @@ export function DocumentoPronto({ v }: { v: VistoriaComUnidade }) {
         </p>
       )}
       {estado.fase === 'erro' && (
-        <p className="erro">Não foi possível gerar o PDF neste aparelho. Use “Imprimir” e escolha “Salvar como PDF”.</p>
+        <div className="pronto__erro">
+          <p className="erro">Não foi possível gerar o PDF neste aparelho. Tente de novo ou use “Imprimir” e escolha “Salvar como PDF”.</p>
+          <div className="pronto__acoes">
+            <button
+              type="button"
+              className="btn"
+              onClick={() => {
+                setEstado({ fase: 'gerando' })
+                setTentativa((n) => n + 1)
+              }}
+            >
+              Tentar de novo
+            </button>
+            <button type="button" className="btn btn--sec" onClick={() => window.print()}>
+              Imprimir
+            </button>
+          </div>
+        </div>
       )}
 
       {estado.fase === 'pronto' && (
